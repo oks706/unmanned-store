@@ -1,0 +1,1 @@
+function e(){let e=[];return{features:e.flatMap(e=>e.features),plugins:e.flatMap(e=>e.plugin?[e.plugin]:[]),vfxProviders:e.flatMap(e=>e.vfxProviders??[]),vfxProvidersForWorld:t=>e.flatMap(e=>e.vfxProvidersForWorld?.(t)??[])}}export{e as t};

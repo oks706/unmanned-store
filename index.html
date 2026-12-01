@@ -1,0 +1,1302 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>무인 매장 야간 관리</title>
+    <style>html,body,#app-shell,#app{width:100%;height:100%;margin:0;overflow:hidden}body{background:0 0}#app{display:block}#app-shell{isolation:isolate;position:relative}#game-ui{pointer-events:none;position:absolute;inset:0;overflow:hidden}#forgeax-status{z-index:2147483645;color:#fff;opacity:.5;pointer-events:none;user-select:none;max-width:calc(100% - 20px);font:400 10px/14px system-ui,sans-serif;display:none;position:absolute;bottom:8px;left:10px}#forgeax-fps-history{z-index:2147483645;pointer-events:none;background:#101e23eb;border:1px solid #e9d4a869;border-radius:9px;width:276px;max-width:calc(100% - 24px);height:auto;position:absolute;top:clamp(12px,3vh,24px);left:clamp(12px,3vw,32px)}#forgeax-loading{z-index:2147483646;box-sizing:border-box;color:#e6e6e6;text-align:center;opacity:1;background:#07090d;place-items:center;padding:24px;font:15px/1.6 system-ui,sans-serif;transition:opacity .15s;display:grid;position:absolute;inset:0;overflow:auto}#forgeax-loading[aria-hidden=true]{opacity:0;pointer-events:none}#forgeax-loading-content{position:absolute;inset:0}#forgeax-loading-brand{white-space:nowrap;align-items:center;gap:9px;min-width:0;display:flex}#forgeax-loading-logo{flex:none;width:28px;height:auto;display:block}#forgeax-loading-brand-name{color:#f5f7fad1;letter-spacing:.02em;font-size:16px;font-weight:600;line-height:1}#forgeax-loading-title{color:#f5f7fa;letter-spacing:.01em;overflow-wrap:anywhere;margin:0;font-size:clamp(26px,4vw,38px);font-weight:600;line-height:1.2;position:absolute;top:50%;left:24px;right:24px;transform:translateY(-50%)}#forgeax-loading-progress-content{text-align:left;gap:12px;display:grid;position:absolute;bottom:clamp(22px,6vh,52px);left:clamp(16px,4vw,64px);right:clamp(16px,4vw,64px)}#forgeax-loading-row{grid-template-columns:minmax(0,1fr) minmax(0,3fr);align-items:center;column-gap:16px;display:grid}#forgeax-loading-summary{white-space:nowrap;justify-content:flex-end;align-items:baseline;gap:10px;min-width:0;font-size:13px;line-height:1.6;display:flex}#forgeax-loading-status{color:#e6ebf59e;flex:none;margin:0}#forgeax-loading-detail{color:#e6ebf56b;flex:0 auto;min-width:1em;margin:0;overflow:hidden}#forgeax-loading-detail:empty{display:none}#forgeax-loading-meta{color:#e6ebf59e;font-variant-numeric:tabular-nums;flex:none;margin:0}#forgeax-loading-progress{background:#e6ebf51c;border-radius:2px;width:100%;height:3px;overflow:hidden}#forgeax-loading-fill{background:#c6764f;width:0;height:100%;transition:width .2s linear}#forgeax-loading-slow,#forgeax-loading-reload{justify-self:end;margin:0;display:none}@media (width<=600px){#forgeax-loading-row{column-gap:10px}#forgeax-loading-brand{gap:5px}#forgeax-loading-logo{width:18px}#forgeax-loading-brand-name{font-size:12px}#forgeax-loading-summary{gap:3px;font-size:clamp(8px,2.6vw,13px)}}@media (width<=360px){#forgeax-loading-brand{gap:4px}#forgeax-loading-logo{width:16px}#forgeax-loading-brand-name{font-size:10px}}@media (prefers-reduced-motion:reduce){#forgeax-loading,#forgeax-loading-fill{transition:none}}#forgeax-loading-reload,#forgeax-fatal-copy,#forgeax-fatal-reload{color:inherit;cursor:pointer;font:inherit;background:0 0;border:1px solid #e6ebf559;border-radius:5px;padding:7px 14px}#forgeax-fatal{z-index:2147483647;box-sizing:border-box;color:#e6e6e6;text-align:center;background:#0b0d10;place-items:center;padding:24px;font:15px/1.6 system-ui,sans-serif;display:none;position:absolute;inset:0;overflow:auto}#forgeax-fatal-content{text-align:left;gap:12px;width:min(680px,100%);display:grid}#forgeax-fatal-message{margin:0;font-size:18px}#forgeax-fatal-diagnostics-header{flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;display:flex}#forgeax-fatal-diagnostics-title{margin:0;font-size:15px;font-weight:600}#forgeax-fatal-copy-status{color:#e6ebf5ad;min-height:1.5em;margin:0;font-size:12px}#forgeax-fatal-details{overflow-wrap:anywhere;white-space:pre-wrap;background:#0000003d;border:1px solid #e6ebf529;border-radius:5px;min-width:0;max-height:45vh;margin:0;padding:12px;overflow:auto}</style>
+<style>#forgeax-loading,#forgeax-fatal{color:#e6e6e6;text-align:initial;background:#000;padding:0;font:15px/1.6 system-ui,sans-serif;display:grid}#forgeax-loading{color:#d9eadc;background:#040706;font:500 15px Malgun Gothic,Apple SD Gothic Neo,system-ui,sans-serif}#forgeax-loading .store-boot{background:repeating-linear-gradient(#ffffff08 0 1px,#0000 1px 4px);place-content:center;justify-items:center;gap:14px;display:grid;position:absolute;inset:0}#forgeax-loading h1{letter-spacing:.06em;color:#eef6ef;margin:0;font-size:34px}#forgeax-loading .store-rec{color:#ff4a4a;letter-spacing:.1em;margin:0;animation:1.2s steps(2,end) infinite store-blink;position:absolute;top:18px;left:22px}#forgeax-loading .store-status{color:#9fc0a8;font-variant-numeric:tabular-nums;margin:0}#forgeax-loading .store-bar{background:#ffffff1f;width:260px;height:3px}#forgeax-loading .store-bar i{background:#9ef0b4;width:0;height:100%;transition:width .2s linear;display:block}#forgeax-loading .store-tip{color:#d9eadc73;margin:18px 0 0;font-size:12px}@keyframes store-blink{50%{opacity:.2}}#forgeax-fatal{color:#f2dede;background:#0b0606;font:500 15px Malgun Gothic,Apple SD Gothic Neo,system-ui,sans-serif}#forgeax-fatal .store-fail{place-content:center;justify-items:center;gap:12px;padding:24px;display:grid;position:absolute;inset:0}#forgeax-fatal h1{color:#ff6a5c;margin:0;font-size:28px}#forgeax-fatal p{color:#d9b4b4;margin:0}#forgeax-fatal .store-detail{color:#c9a9a9;white-space:pre-wrap;background:#ffffff0d;max-width:min(720px,90vw);max-height:30vh;margin:0;padding:10px;font-size:12px;overflow:auto}#forgeax-fatal .store-actions{gap:10px;display:flex}#forgeax-fatal button{color:inherit;font:inherit;cursor:pointer;background:#3c1414e6;border:1px solid #ff786e80;border-radius:8px;padding:9px 18px}</style>
+
+    <script type="module" crossorigin src="./assets/engine-36e7223743204614-CH9TLRz5.js"></script>
+    <script type="module" crossorigin src="./assets/index-dd6739628390bebd-In8m3Llj.js"></script>
+  </head>
+  <body>
+    <div id="app-shell"><canvas id="app"></canvas><div id="game-ui"></div>
+    <div id="forgeax-status">Game 0.1.0 | Engine 0.8.0-dev.1.ace3ac0f3602 | <span id="forgeax-fps" aria-label="Completed game frames per second">Render FPS --</span> <span id="forgeax-frame-gap"></span></div>
+<div id="forgeax-loading" class="forgeax-startup-custom" role="status"><main class="store-boot">
+  <p class="store-rec">● REC</p>
+  <h1>무인 매장 야간 관리</h1>
+  <p class="store-status">관리실 CCTV 연결 중…</p>
+  <div class="store-bar"><i></i></div>
+  <p class="store-tip">소리를 켜고 플레이하세요</p>
+</main></div>
+<div id="forgeax-fatal" class="forgeax-startup-custom" role="alert" style="display:none"><main class="store-fail">
+  <h1>CCTV 연결이 끊겼습니다</h1>
+  <p>게임을 불러오는 중 문제가 생겼습니다.</p>
+  <pre class="store-detail"></pre>
+  <div class="store-actions">
+    <button type="button" class="store-retry">다시 시도</button>
+    <button type="button" class="store-copy">진단 정보 복사</button>
+  </div>
+</main></div>
+    </div>
+    <noscript>이 게임을 하려면 JavaScript가 필요합니다. JavaScript를 켜고 새로고침해 주세요.</noscript>
+    <script>
+      ((host) => {
+        const document = host?.document ?? globalThis.document;
+        const window = host?.events ?? globalThis.window;
+        const findCanvas = (root) => {
+          const preferred = root?.querySelector?.('canvas#app') ?? root?.querySelector?.('#app');
+          if (preferred !== null && preferred !== undefined) return preferred;
+          let fallback = root?.querySelector?.('canvas:not(#forgeax-fps-history)');
+          const descendants = root?.querySelectorAll?.('*');
+          if (descendants === null || descendants === undefined) return fallback;
+          for (const element of descendants) {
+            const nested = findCanvas(element.shadowRoot);
+            if (nested?.id === 'app') return nested;
+            fallback ??= nested;
+          }
+          return fallback;
+        };
+        let cachedCanvas;
+        const currentCanvas = () => {
+          const surface = host?.surface?.();
+          if (surface !== null && surface !== undefined) return surface;
+          if (cachedCanvas !== null && cachedCanvas !== undefined && cachedCanvas.isConnected !== false)
+            return cachedCanvas;
+          cachedCanvas = findCanvas(document);
+          return cachedCanvas;
+        };
+        const eventCanvas = (event) => {
+          if (typeof event?.composedPath === 'function') {
+            for (const node of event.composedPath()) {
+              if (node?.nodeType === 1 && node.tagName === 'CANVAS') return node;
+            }
+          }
+          return event?.target;
+        };
+        const isElement = (node) => host === undefined ? node instanceof HTMLElement : node?.nodeType === 1;
+        const isNode = (node) => host === undefined ? node instanceof Node : node !== null && typeof node === 'object';
+        const startupEnabled = true;
+        const loading = document.querySelector('#forgeax-loading');
+        const loadingStatus = document.querySelector('#forgeax-loading-status');
+        const loadingSlow = document.querySelector('#forgeax-loading-slow');
+        const loadingReload = document.querySelector('#forgeax-loading-reload');
+        const loadingDetail = document.querySelector('#forgeax-loading-detail');
+        const loadingProgress = document.querySelector('#forgeax-loading-progress');
+        const loadingFill = document.querySelector('#forgeax-loading-fill');
+        const loadingMeta = document.querySelector('#forgeax-loading-meta');
+        const labels = {"lang":"ko","phases":{"engine-code":"Downloading engine code","workers":"Starting workers","downloads":"Downloading assets","assets":"Loading assets","pipelines":"Preparing shaders and pipelines","scene":"Building the scene","first-frame":"Waiting for the first frame"},"loading":"불러오는 중","elapsed":"{seconds}초","slow":"연결이 느립니다","reload":"다시 불러오기","host":{"game":"Game","engine":"Engine","completedFramesPerSecond":"Completed game frames per second","startupFailed":"게임을 시작하지 못했습니다.","runtimeFailed":"실행 중 문제가 생겨 게임이 멈췄습니다.","startupFailureTitle":"게임을 시작하지 못했습니다.","runtimeFailureTitle":"게임이 멈췄습니다.","diagnostics":"진단 정보","copyDiagnostics":"진단 정보 복사","diagnosticsCopied":"진단 정보를 복사했습니다.","diagnosticsCopyFailed":"진단 정보를 복사하지 못했습니다.","javascriptRequired":"이 게임을 하려면 JavaScript가 필요합니다. JavaScript를 켜고 새로고침해 주세요.","rendererDiagnosis":"렌더러 진단: 이 게임은 브라우저 WebGPU와 WebGL2 대체 경로를 지원합니다. 이 오류만으로 WebGPU를 지원하지 않는다고 볼 수는 없으니, 위의 오류 코드와 원인을 확인해 주세요.","cacheRefreshing":"저장된 시작 파일을 새로 받아 한 번 더 시도하는 중…","cacheRetried":"시작 파일 캐시를 자동으로 한 번 복구해 보았습니다.","firstFailure":"첫 번째 오류:","cacheRecoveryFailed":"시작 파일 캐시를 복구하지 못했습니다:","unknownStructuredFailure":"Unknown structured startup failure","unserializableStructuredFailure":"Unserializable structured startup failure","unknownStartupFailure":"Unknown startup failure","diagnosticNodeLimit":"[diagnostic node limit]","circularDiagnostic":"[circular]","nativeStartupFailureTitle":"Unable to start","nativePackageFailureTitle":"Unable to load","nativeReloadHint":"Tap Reload to try again. If it fails again, close and reopen the game.","confirm":"OK"}};
+        const fatal = document.querySelector('#forgeax-fatal');
+        const fatalMessage = document.querySelector('#forgeax-fatal-message');
+        const fatalDetails = document.querySelector('#forgeax-fatal-details');
+        const fatalCopy = document.querySelector('#forgeax-fatal-copy');
+        const fatalCopyStatus = document.querySelector('#forgeax-fatal-copy-status');
+        const fatalReload = document.querySelector('#forgeax-fatal-reload');
+        const gameUi = document.querySelector('#game-ui');
+        const QueryParams = typeof URLSearchParams === 'function'
+          ? URLSearchParams
+          : class {
+              has() {
+                return false;
+              }
+              get() {
+                return null;
+              }
+            };
+        const query = typeof location === 'object' && location !== null
+          ? new QueryParams(location.search)
+          : new QueryParams();
+        const gamePage = startupEnabled && (!query.has('forgeaxWorkspace') || query.get('forgeaxWorkspace') === 'game') &&
+          !query.has('forgeax-tool-recipe') && !query.has('forgeax-tool-replay');
+        // Editor workspace/resource/tool pages omit the game loading overlay.
+        // Editor Play uses it and waits for a completed game frame. Every page
+        // retains fatal diagnostics independently of the chosen presentation.
+        const fatalEnabled = true;
+        const startupCache = (() => {
+    // Workspace targets have frozen admission and a parent-owned failure/close
+    // lifecycle. Autonomous navigation would race that owner's retirement.
+    if (host !== undefined || !gamePage || query.has('forgeaxWorkspace') ||
+        !/^https?:$/.test(globalThis.location?.protocol ?? '')) return undefined;
+    const identity = {"project":"unmanned-store","game":"0.1.0","engine":"0.8.0-dev.1.ace3ac0f3602","revision":"b454b44f70abff273ffa3a0205a56130ed6a321e1ef387a1f8a368c1c345c1d6"};
+    const versionLabels = {"game":"Game","engine":"Engine"};
+    const version = "f115589d6c17e1d04d8770c8948e16d8ed8ca7a47b1ef96ec10c5a900da694db";
+    const protocol = 'forgeax-startup-cache/1';
+    const retryKey = 'forgeax-startup-retry';
+    const original = new URL(location.href);
+    const scope = new URL('./', document.baseURI).href;
+    const key = 'forgeax.startup/' + encodeURIComponent(identity.project) + '/' + scope;
+    const retried = original.searchParams.get(retryKey) === '1';
+    let complete = false, recovering = false, owner = false, preparation;
+    const cancellation = new AbortController();
+    const retire = () => {complete = true; cancellation.abort(); globalThis.removeEventListener('pagehide', retire);};
+    globalThis.addEventListener('pagehide', retire, {once: true});
+    const withCombinedSignal = (async function withCombinedSignal(signals, operation) {
+  const controller = new AbortController();
+  const listeners = /* @__PURE__ */ new Map();
+  const release = () => {
+    for (const [signal, listener] of listeners) signal.removeEventListener("abort", listener);
+    listeners.clear();
+  };
+  try {
+    const aborted = signals.find((signal) => signal.aborted);
+    if (aborted) controller.abort(aborted.reason);
+    else {
+      for (const signal of new Set(signals)) {
+        const listener = () => {
+          release();
+          controller.abort(signal.reason);
+        };
+        listeners.set(signal, listener);
+        signal.addEventListener("abort", listener, { once: true });
+      }
+    }
+    return await operation(controller.signal);
+  } finally {
+    release();
+  }
+});
+    const withSignal = operation => withCombinedSignal([cancellation.signal, AbortSignal.timeout(10000)], operation);
+    const read = (storage, name) => { try { return globalThis[storage]?.getItem(name); } catch { return null; } };
+    const write = (storage, name, value) => { try { globalThis[storage]?.setItem(name, value); } catch {} };
+    const remove = (storage, name) => { try { globalThis[storage]?.removeItem(name); } catch {} };
+    const command = (action, timeout) => {
+      const controller = globalThis.navigator?.serviceWorker?.controller;
+      if (!controller || typeof MessageChannel !== 'function') return Promise.resolve(null);
+      return new Promise((resolve, reject) => {
+        const channel = new MessageChannel();
+        const finish = (error, value) => { clearTimeout(timer); channel.port1.close(); error ? reject(error) : resolve(value); };
+        let timer = setTimeout(() => action === 'reset' && owner
+          ? finish(Error('Startup cache owner reset timed out')) : finish(undefined, null), timeout);
+        channel.port1.onmessage = event => {
+          const response = event.data;
+          if (response?.protocol !== protocol) return;
+          owner = true;
+          if (response.accepted === true) { clearTimeout(timer); timer = setTimeout(() => finish(Error('Startup cache owner timed out')), 30000); return; }
+          finish(response.ok === true ? undefined : Error(response.error ?? 'Startup cache owner failed'), response);
+        };
+        try { controller.postMessage({kind: 'forgeax-startup-cache', protocol, action, project: identity.project, version, versions: identity}, [channel.port2]); }
+        catch (error) { finish(error); }
+      });
+    };
+    const refreshHttp = () => withSignal(async signal => {
+      const target = new URL(original);
+      target.searchParams.set('forgeax-startup-cache-reset', '1');
+      const response = await fetch(target, {cache: 'reload', signal});
+      if (!response.ok) throw Error('Startup HTTP cache refresh failed: ' + response.status);
+      await response.arrayBuffer();
+    });
+    const updateController = async () => {
+      const workers = globalThis.navigator?.serviceWorker;
+      if (!workers?.controller) return;
+      // An older installed owner may predate this protocol. Update its existing
+      // registration; never register a replacement or claim another scope.
+      await Promise.race([
+        (async () => {
+          const registration = await workers.getRegistration(location.href);
+          if (!registration) return;
+          await registration.update();
+          const installing = registration.installing;
+          if (installing && !['activated', 'redundant'].includes(installing.state))
+            await new Promise(resolve => installing.addEventListener('statechange', () => {
+              if (['activated', 'redundant'].includes(installing.state)) resolve();
+            }));
+        })(),
+        new Promise(resolve => setTimeout(resolve, 5000)),
+      ]);
+    };
+    return {
+      ready: () => preparation ??= (async () => {
+        const previous = read('localStorage', key);
+        if (previous && previous !== version) await refreshHttp();
+        await command('prepare', 500);
+
+      })(),
+      complete: () => {
+        retire();
+        write('localStorage', key, version);
+        remove('sessionStorage', key + '/failure');
+        if (retried) { const target = new URL(location.href); target.searchParams.delete(retryKey); try { history.replaceState(history.state, '', target); } catch {} }
+      },
+      retire,
+      recover: async (details, onRetry) => {
+        if (complete || recovering) return {status: 'disabled'};
+        recovering = true;
+        if (retried) return {status: 'exhausted', previous: read('sessionStorage', key + '/failure')};
+        write('sessionStorage', key + '/failure', versionLabels.game + ' ' + identity.game + ' | ' + versionLabels.engine + ' ' + identity.engine + '\n' + details.slice(0, 12000));
+        onRetry?.();
+        try {
+          await updateController();
+          if (complete) return {status: 'disabled'};
+          await command('reset', owner ? 30000 : 500);
+          if (complete) return {status: 'disabled'};
+          await refreshHttp();
+          const modules = [...document.querySelectorAll('script[type=module][src],link[rel=modulepreload][href]')].map(node => node.src || node.href);
+          for (let index = 0; index < modules.length; index += 4) {
+            // These URLs belong to the failed generation. A scoped reset may
+            // retire its document, and an update may remove an old hashed URL.
+            // Best-effort HTTP revalidation must never prevent the one retry.
+            await Promise.allSettled(modules.slice(index, index + 4).map(url => withSignal(async signal => {
+              const response = await fetch(url, {cache: 'reload', signal});
+              if (!response.ok) throw Error('Startup module refresh failed: ' + response.status);
+              await response.arrayBuffer();
+            })));
+          }
+          if (complete) return {status: 'disabled'};
+          const target = new URL(original); target.searchParams.set(retryKey, '1');
+          location.replace(target.href);
+          return {status: 'reloaded'};
+        } catch (error) { return complete ? {status: 'disabled'} : {status: 'failed', error: String(error)}; }
+      },
+    };
+  })();
+        let phase = gamePage ? 'loading' : 'disabled';
+        let slowTimer;
+        let fadeTimer;
+        let slowRemainingMs = 15000;
+        let slowVisibleSince;
+        // Progress view: the Engine model drives it once the game module runs;
+        // before that, the cover counts the page's downloaded script bytes.
+        let elapsedTimer;
+        let progressBound = false;
+        let shownPercent = 0;
+        let shownElapsed = '';
+        let shownActivity = labels.phases['engine-code'] ?? labels.loading;
+        let shownDetail = '';
+        let lastView;
+        let uiMessage = '', uiDiagnostics = '', uiRecovery = 'idle', uiCopyStatus = 'idle';
+        const uiListeners = new Set();
+        const uiDisposers = new Map();
+        const snapshotUi = () => Object.freeze({ phase,
+            progress: Object.freeze({ percent: shownPercent,
+              activity: shownActivity, detail: shownDetail, elapsed: shownElapsed }),
+            slow: slowRemainingMs <= 0, message: uiMessage, diagnostics: uiDiagnostics,
+            recovery: uiRecovery, copyStatus: uiCopyStatus });
+        const notifyUi = () => {
+          const state = snapshotUi();
+          for (const listener of uiListeners) {
+            try { listener(state); } catch (error) { console.error('[ForgeAX startup UI]', error); }
+          }
+        };
+        const disposeUi = (kind) => {
+          const dispose = uiDisposers.get(kind);
+          uiDisposers.delete(kind);
+          try { dispose?.(); } catch (error) { console.error('[ForgeAX startup UI cleanup]', error); }
+        };
+        let enteredCallbacks = [];
+        let latestSubmitted;
+        // A completion may legally lag behind a later submission. Keep the
+        // submitted frame identities for the active device generation so a
+        // successful receipt remains tied to a real frame without requiring
+        // the queue to drain to the newest submission.
+        let submittedFrames = new Set();
+        const submissionKey = (worldIdentity, deviceGeneration, frameId) =>
+          JSON.stringify([worldIdentity, deviceGeneration, frameId]);
+        let expectedSession;
+        let inputBinding;
+        let inputEnabled = false;
+        let sessionGeneration = 0;
+        const reducedMotion =
+          host?.reducedMotion ?? (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+        const fadeDurationMs = reducedMotion ? 0 : 150;
+        const setStartupTimeout = typeof setTimeout === 'function' ? setTimeout : () => undefined;
+        const clearStartupTimeout = (timer) => {
+          if (timer !== undefined && typeof clearTimeout === 'function') clearTimeout(timer);
+        };
+        const reload = () => {
+          if (phase === 'destroyed') return;
+          // The page is going away: keep the game UI inert under the cover.
+          destroy(false);
+          if (host !== undefined) host.reload();
+          else if (typeof location?.reload === 'function') location.reload();
+        };
+        const setText = (node, text) => {
+          if (node !== null && isElement(node)) node.textContent = text;
+        };
+        const setDisplay = (node, display) => {
+          if (node !== null && isElement(node)) {
+            const custom = (node === loading && true) || (node === fatal && true);
+            node.style.display = display === 'grid' && custom ? '' : display;
+          }
+        };
+        const setAttribute = (node, name, value) => {
+          if (node !== null && isElement(node) && typeof node.setAttribute === 'function') {
+            node.setAttribute(name, value);
+          }
+        };
+        const copyDiagnostics = async () => {
+          if (phase === 'destroyed') return false;
+          const text = [uiMessage, uiDiagnostics]
+            .map((value) => value?.trim())
+            .filter((value) => value !== undefined && value.length > 0)
+            .join('\n\n');
+          let copied = false;
+          try {
+            const clipboard = host?.clipboard ?? globalThis.navigator?.clipboard;
+            if (typeof clipboard?.writeText === 'function') {
+              await clipboard.writeText(text);
+              copied = true;
+            }
+          } catch {
+            // Continue to the DOM fallback when clipboard permission is unavailable.
+          }
+          if (!copied) {
+            try {
+              const textarea = document.createElement?.('textarea');
+              const parent = document.body ?? document.documentElement;
+              if (textarea !== undefined && parent !== undefined && parent !== null) {
+                textarea.value = text;
+                textarea.setAttribute('readonly', '');
+                textarea.style.position = 'fixed';
+                textarea.style.left = '-10000px';
+                parent.appendChild(textarea);
+                try {
+                  textarea.focus?.();
+                  textarea.select();
+                  copied = document.execCommand?.('copy') === true;
+                } finally {
+                  textarea.remove?.();
+                }
+              }
+            } catch {
+              copied = false;
+            }
+          }
+          uiCopyStatus = copied ? 'copied' : 'failed';
+          setText(fatalCopyStatus, copied ? labels.host.diagnosticsCopied : labels.host.diagnosticsCopyFailed);
+          notifyUi();
+          return copied;
+        };
+        const onCopyDiagnostics = () => {
+          void copyDiagnostics();
+        };
+        const isStartupControlTarget = (target) => {
+          if (!(isNode(target))) return false;
+          const owns = (node) =>
+            node !== null &&
+            node !== undefined &&
+            (node === target || (typeof node.contains === 'function' && node.contains(target)));
+          return owns(loading) || owns(fatal);
+        };
+        const onStartupInputCapture = (event) => {
+          if (inputEnabled || isStartupControlTarget(event?.target)) return;
+          // Preserve native Tab navigation into startup controls. The game UI
+          // is inert while this owner blocks gameplay, until the first ready frame.
+          if (event?.key !== 'Tab') event?.preventDefault?.();
+          event?.stopImmediatePropagation?.();
+          event?.stopPropagation?.();
+        };
+        const onStartupControlKey = (event) => {
+          // Let focused startup buttons receive their default activation, but
+          // stop the key event before it reaches gameplay while this surface owns the page.
+          if (!inputEnabled) event?.stopPropagation?.();
+        };
+        const startupInputKinds = [
+          'keydown',
+          'keyup',
+          'pointerdown',
+          'pointerup',
+          'pointermove',
+          'pointercancel',
+          'mousedown',
+          'mouseup',
+          'mousemove',
+          'wheel',
+          'click',
+        ];
+        const bindStartupInputCapture = () => {
+          if (!gamePage || typeof window.addEventListener !== 'function') return;
+          for (const kind of startupInputKinds) {
+            window.addEventListener(kind, onStartupInputCapture, { capture: true });
+          }
+        };
+        const removeStartupInputCapture = () => {
+          if (typeof window.removeEventListener !== 'function') return;
+          for (const kind of startupInputKinds) {
+            window.removeEventListener(kind, onStartupInputCapture, { capture: true });
+          }
+        };
+        const setInputEnabled = (enabled) => {
+          inputEnabled = enabled;
+          if (gamePage && isElement(gameUi)) gameUi.inert = !enabled;
+          // The one readiness signal for scripted real input: it is open only
+          // while this owner admits gameplay input, never on the fatal path.
+          const documentRoot = document.documentElement;
+          if (gamePage && typeof documentRoot?.setAttribute === 'function') {
+            documentRoot.setAttribute('data-forgeax-input', enabled ? 'open' : 'closed');
+          }
+          try {
+            inputBinding?.(enabled);
+          } catch {
+            // Input is an observational startup bridge; it must not change the
+            // fatal error path when an App-owned callback is already disposed.
+          }
+        };
+        const bindInput = (callback) => {
+          if (typeof callback !== 'function') return () => {};
+          const previous = inputBinding;
+          if (previous !== undefined) {
+            try {
+              previous(false);
+            } catch {
+              // Continue replacing an already-bound input bridge.
+            }
+          }
+          inputBinding = callback;
+          // A binding joins the current gate: an App bound after the first
+          // ready frame (hot reload, a replacement App) is admitted at once,
+          // and the game UI never falls back to inert behind no cover.
+          setInputEnabled(inputEnabled);
+          return () => {
+            if (inputBinding !== callback) return;
+            inputBinding = undefined;
+            try {
+              callback(false);
+            } catch {
+              // The retiring App may already be disposed.
+            }
+          };
+        };
+        let fadeCanvasWatch;
+        const stopFadeCanvasWatch = () => {
+          fadeCanvasWatch?.disconnect();
+          fadeCanvasWatch = undefined;
+        };
+        // While the overlay fades, the presenting canvas already receives
+        // input. A Render Worker recovery that replaces it must close input at
+        // once, before the replacement can take a click or a pointer lock.
+        const watchFadeCanvas = (fadeCanvas) => {
+          const parent = fadeCanvas?.parentNode;
+          const Observer = document.defaultView?.MutationObserver;
+          if (typeof Observer !== 'function' || parent === null || parent === undefined) return;
+          fadeCanvasWatch = new Observer(() => {
+            if (phase === 'fading' && currentCanvas() !== fadeCanvas) prepare();
+          });
+          fadeCanvasWatch.observe(parent, { childList: true });
+        };
+        const clearStartupWork = () => {
+          stopFadeCanvasWatch();
+          clearStartupTimeout(slowTimer);
+          clearStartupTimeout(fadeTimer);
+          clearStartupTimeout(elapsedTimer);
+          slowTimer = undefined;
+          fadeTimer = undefined;
+          elapsedTimer = undefined;
+          slowVisibleSince = undefined;
+          submittedFrames = new Set();
+        };
+        const clockNow = () => {
+          if (host !== undefined) return host.now();
+          if (typeof performance === 'object' && performance !== null && typeof performance.now === 'function') {
+            return performance.now();
+          }
+          return Date.now();
+        };
+        const isForeground = () => host?.visible?.() ?? (
+          typeof document !== 'object' || document === null || document.visibilityState !== 'hidden');
+        const startedAt = host === undefined ? 0 : clockNow();
+        const showText = (node, text) => {
+          if (node !== null && isElement(node) && node.textContent !== text) node.textContent = text;
+        };
+        const megabytes = (bytes) => (bytes / 1048576).toFixed(1) + ' MB';
+        const scriptBytes = () => {
+          if (typeof performance !== 'object' || performance === null || typeof performance.getEntriesByType !== 'function') return 0;
+          let bytes = 0;
+          for (const entry of performance.getEntriesByType('resource')) {
+            if (entry.initiatorType === 'script' || /\.m?js(\?|$)/.test(entry.name)) bytes += entry.transferSize || entry.encodedBodySize || 0;
+          }
+          return bytes;
+        };
+        let detailLayout;
+        const showDetail = () => {
+          if (loadingDetail === null || !isElement(loadingDetail)) return;
+          setAttribute(loadingDetail, 'title', shownDetail);
+          const summary = loadingDetail.parentElement;
+          const layout = [shownDetail, summary?.clientWidth, loadingStatus?.scrollWidth, loadingMeta?.scrollWidth].join('|');
+          if (layout === detailLayout) return;
+          detailLayout = layout;
+          showText(loadingDetail, shownDetail);
+          if (!(loadingDetail.clientWidth > 0) || loadingDetail.scrollWidth <= loadingDetail.clientWidth) return;
+          // Use portable DOM measurements: the native UI profile has no CSS text-overflow.
+          const characters = Array.from(shownDetail);
+          let low = 0, high = characters.length;
+          while (low < high) {
+            const middle = Math.ceil((low + high) / 2);
+            showText(loadingDetail, characters.slice(0, middle).join('') + '…');
+            if (loadingDetail.scrollWidth <= loadingDetail.clientWidth) low = middle;
+            else high = middle - 1;
+          }
+          showText(loadingDetail, characters.slice(0, low).join('') + '…');
+        };
+        const showMeta = () => {
+          showText(loadingMeta, shownPercent + '%' + (shownElapsed === '' ? '' : ' · ' + shownElapsed));
+          showDetail();
+          notifyUi();
+        };
+        const showPercent = (percent) => {
+          shownPercent = Math.max(shownPercent, percent);
+          showMeta();
+          if (loadingFill !== null && isElement(loadingFill)) loadingFill.style.width = shownPercent + '%';
+          setAttribute(loadingProgress, 'aria-valuenow', String(shownPercent));
+        };
+        const tickElapsed = () => {
+          elapsedTimer = undefined;
+          if (!gamePage || (phase !== 'loading' && phase !== 'preparing')) return;
+          const seconds = Math.max(0, Math.floor((clockNow() - startedAt) / 1000));
+          shownElapsed = String(labels.elapsed).replace('{seconds}', String(seconds));
+          showMeta();
+          if (!progressBound) {
+            const bytes = scriptBytes();
+            if (bytes > 0) { shownDetail = megabytes(bytes); showDetail(); notifyUi(); }
+          }
+          elapsedTimer = setStartupTimeout(tickElapsed, 500);
+        };
+        const progress = (view) => {
+          if (!gamePage || (phase !== 'loading' && phase !== 'preparing')) return;
+          if (view === null || typeof view !== 'object') return;
+          progressBound = true;
+          lastView = view;
+          shownActivity = typeof view.activity === 'string' ? view.activity : labels.loading;
+          shownDetail = typeof view.detail === 'string' ? view.detail : '';
+          showText(loadingStatus, shownActivity);
+          if (Number.isFinite(view.percent)) showPercent(Math.max(0, Math.min(100, Math.floor(view.percent))));
+          else { showDetail(); notifyUi(); }
+        };
+        const onEntered = (callback) => {
+          if (typeof callback === 'function') enteredCallbacks.push(callback);
+        };
+        const runEntered = () => {
+          const callbacks = enteredCallbacks;
+          enteredCallbacks = [];
+          for (const callback of callbacks) {
+            try {
+              callback();
+            } catch {
+              // An App progress owner must not block entering the game.
+            }
+          }
+        };
+        // Receipt observation outlives the loading overlay. It does not request
+        // render frames or sample rAF; one timer owns both HUD views.
+        const frameRate = (() => {
+          const node = document.querySelector('#forgeax-fps');
+          const gap = document.querySelector('#forgeax-frame-gap');
+          const status = document.querySelector('#forgeax-status');
+          let closed = !gamePage || node?.id !== 'forgeax-fps';
+          const graph = !closed && query.get('forgeax-fps-chart') === '1'
+            ? document.createElement('canvas') : null;
+          const ctx = graph?.getContext?.('2d');
+          if (ctx && status !== null) {
+            graph.id = 'forgeax-fps-history';
+            graph.width = 276;
+            graph.height = 78;
+            graph.hidden = true;
+            graph.setAttribute('role', 'img');
+            graph.setAttribute('aria-label', 'Render FPS over the last 20 seconds');
+            status.after(graph);
+          }
+          const intervalMs = ctx ? 500 : 1000;
+          const historyMs = 20_000;
+          const capacity = historyMs / intervalMs + 1;
+          const rates = ctx ? new Float32Array(capacity) : undefined;
+          const times = ctx ? new Float64Array(capacity) : undefined;
+          let next = 0, used = 0;
+          const drawGraph = (now, fps) => {
+            if (!ctx || !rates || !times) return;
+            rates[next] = fps; times[next] = now;
+            next = (next + 1) % capacity;
+            used = Math.min(used + 1, capacity);
+            const first = (next - used + capacity) % capacity;
+            let ceiling = 60;
+            for (let i = 0; i < used; i++) {
+              const index = (first + i) % capacity;
+              if (now - times[index] <= historyMs) ceiling = Math.max(ceiling, rates[index]);
+            }
+            ceiling = Math.ceil(ceiling / 30) * 30;
+            const left = 30, right = 266, top = 23, bottom = 67;
+            ctx.clearRect(0, 0, graph.width, graph.height);
+            ctx.font = '11px system-ui, sans-serif';
+            ctx.fillStyle = '#fff4de';
+            ctx.fillText('Render FPS · 20 s', 10, 15);
+            ctx.fillStyle = '#bec9be';
+            ctx.strokeStyle = '#6e898055';
+            ctx.lineWidth = 1;
+            for (let i = 0; i < 3; i++) {
+              const y = top + (bottom - top) * i / 2;
+              ctx.fillText(String(ceiling * (1 - i / 2)), 6, y + 3);
+              ctx.beginPath(); ctx.moveTo(left, y + 0.5); ctx.lineTo(right, y + 0.5); ctx.stroke();
+            }
+            ctx.strokeStyle = '#a9e0a9';
+            ctx.fillStyle = ctx.strokeStyle;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            let x = right, y = bottom;
+            for (let i = 0; i < used; i++) {
+              const index = (first + i) % capacity;
+              const age = now - times[index];
+              if (age > historyMs) continue;
+              x = right - age * (right - left) / historyMs;
+              y = bottom - rates[index] * (bottom - top) / ceiling;
+              ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+            ctx.beginPath(); ctx.arc(x, y, 2.25, 0, Math.PI * 2); ctx.fill();
+            graph.hidden = false;
+          };
+          let session, surface, deviceGeneration = -1, lastFrame = -1;
+          let since, previousAt, count = 0, longestGap = 0, timer;
+          const reset = () => {
+            clearStartupTimeout(timer); timer = undefined;
+            since = undefined; previousAt = undefined; count = 0; longestGap = 0;
+            next = 0; used = 0;
+            if (graph !== null) graph.hidden = true;
+            showText(node, 'Render FPS --'); showText(gap, ''); setDisplay(status, 'none');
+          };
+          const tick = () => {
+            if (closed || !isForeground()) { reset(); return; }
+            const now = clockNow();
+            const elapsed = now - since;
+            if (Number.isFinite(elapsed) && elapsed > 0) {
+              const fps = count * 1000 / elapsed;
+              showText(node, 'Render FPS ' + fps.toFixed(1));
+              showText(gap, Math.round(Math.max(longestGap, now - previousAt)) + ' ms max gap');
+              drawGraph(now, fps);
+              count = 0; longestGap = 0; since = now;
+            }
+            timer = setStartupTimeout(tick, intervalMs);
+          };
+          const completed = detail => {
+            const canvas = currentCanvas();
+            if (closed || (phase !== 'fading' && phase !== 'entered') || !isForeground() || session === undefined ||
+                detail?.worldIdentity !== session || detail.presentation !== 'ready' ||
+                !Number.isSafeInteger(detail.frameId) || detail.frameId < 0 ||
+                !Number.isSafeInteger(detail.deviceGeneration) || detail.deviceGeneration < 0 ||
+                (canvas === surface && detail.deviceGeneration < deviceGeneration)) return;
+            if (canvas !== surface || detail.deviceGeneration !== deviceGeneration) {
+              reset(); surface = canvas; deviceGeneration = detail.deviceGeneration; lastFrame = -1;
+            }
+            if (detail.frameId <= lastFrame) return;
+            lastFrame = detail.frameId;
+            const now = clockNow();
+            if (since === undefined) {
+              since = now;
+              setDisplay(status, 'block');
+              timer = setStartupTimeout(tick, intervalMs);
+            } else {
+              count += 1;
+              longestGap = Math.max(longestGap, now - previousAt);
+            }
+            previousAt = now;
+          };
+          const onReceipt = event => { if (eventCanvas(event) === currentCanvas()) completed(event.detail); };
+          const visibilityChanged = () => reset();
+          const pageHidden = event => { if (event.persisted) reset(); else destroy(); };
+          const destroy = () => {
+            if (closed) return;
+            closed = true; reset();
+            if (host === undefined) {
+              window.removeEventListener('forgeax:frame-completed', onReceipt, { capture: true });
+              window.removeEventListener('visibilitychange', visibilityChanged);
+              window.removeEventListener('pagehide', pageHidden);
+            }
+          };
+          if (!closed && host === undefined) {
+            window.addEventListener('forgeax:frame-completed', onReceipt, { capture: true });
+            window.addEventListener('visibilitychange', visibilityChanged);
+            window.addEventListener('pagehide', pageHidden);
+          }
+          return { completed, visibilityChanged, destroy, bindSession(value) {
+            if (session === value || closed) return;
+            reset(); session = value; surface = undefined; deviceGeneration = -1; lastFrame = -1;
+          } };
+        })();
+        const accountForegroundTime = () => {
+          if (slowVisibleSince === undefined) return;
+          slowRemainingMs = Math.max(0, slowRemainingMs - Math.max(0, clockNow() - slowVisibleSince));
+          slowVisibleSince = undefined;
+        };
+        const showSlow = () => {
+          if (!gamePage || (phase !== 'loading' && phase !== 'preparing') || !isForeground()) return;
+          accountForegroundTime();
+          if (slowRemainingMs > 0) {
+            slowVisibleSince = clockNow();
+            slowTimer = setStartupTimeout(showSlow, slowRemainingMs);
+            return;
+          }
+          slowTimer = undefined;
+          slowVisibleSince = undefined;
+          setDisplay(loadingSlow, 'block');
+          setDisplay(loadingReload, 'inline-block');
+          notifyUi();
+        };
+        const armSlowTimer = () => {
+          if (gamePage && elapsedTimer === undefined) tickElapsed();
+          if (!gamePage || (phase !== 'loading' && phase !== 'preparing') || !isForeground()) return;
+          accountForegroundTime();
+          clearStartupTimeout(slowTimer);
+          if (slowRemainingMs <= 0) {
+            showSlow();
+            return;
+          }
+          slowVisibleSince = clockNow();
+          slowTimer = setStartupTimeout(showSlow, slowRemainingMs);
+        };
+        const appendStructuredFailure = (value, prefix, seen, lines) => {
+          const formatValue = (candidate) => {
+            if (typeof candidate === 'string') return candidate;
+            try {
+              const encoded = JSON.stringify(candidate);
+              if (encoded !== undefined) return encoded;
+            } catch {
+              // Fall through to String for unserializable diagnostics.
+            }
+            return String(candidate);
+          };
+          if (value === null || typeof value !== 'object') {
+            if (prefix && value !== undefined) lines.push(prefix + ': ' + formatValue(value));
+            return;
+          }
+          if (seen.size >= 64) {
+            lines.push((prefix || 'cause') + ': ' + labels.host.diagnosticNodeLimit);
+            return;
+          }
+          if (seen.has(value)) {
+            lines.push((prefix || 'cause') + ': ' + labels.host.circularDiagnostic);
+            return;
+          }
+          seen.add(value);
+          if (Array.isArray(value)) {
+            value.forEach((nested, index) =>
+              appendStructuredFailure(nested, (prefix || 'cause') + '[' + index + ']', seen, lines),
+            );
+            return;
+          }
+          const record = value;
+          const name = typeof record.name === 'string' && record.name.length > 0
+            ? record.name
+            : undefined;
+          const code = typeof record.code === 'string' && record.code.length > 0
+            ? record.code
+            : undefined;
+          const message = typeof record.message === 'string' && record.message.length > 0
+            ? record.message
+            : undefined;
+          if (name !== undefined || code !== undefined || message !== undefined) {
+            const identity = [name || 'Error', code].filter(Boolean).join(' ');
+            lines.push((prefix ? prefix + ': ' : '') + identity + (message ? ': ' + message : ''));
+          }
+          for (const key of ['expected', 'hint', 'reason']) {
+            if (record[key] !== undefined && record[key] !== null) {
+              lines.push((prefix ? prefix + '.' : '') + key + ': ' + formatValue(record[key]));
+            }
+          }
+          for (const key of ['cause', 'detail', 'failure', 'webgpuError', 'wgpuError', 'error']) {
+            const nested = record[key];
+            const nestedPrefix = (prefix ? prefix + '.' : '') + key;
+            if (nested !== undefined && nested !== null && typeof nested === 'object') {
+              appendStructuredFailure(nested, nestedPrefix, seen, lines);
+            } else if (nested !== undefined && nested !== null) {
+              lines.push(nestedPrefix + ': ' + formatValue(nested));
+            }
+          }
+          const knownKeys = new Set([
+            'name',
+            'code',
+            'message',
+            'expected',
+            'hint',
+            'reason',
+            'cause',
+            'detail',
+            'failure',
+            'webgpuError',
+            'wgpuError',
+            'error',
+          ]);
+          for (const key of Object.keys(record)) {
+            if (knownKeys.has(key)) continue;
+            const nested = record[key];
+            const nestedPrefix = (prefix ? prefix + '.' : '') + key;
+            if (nested !== null && typeof nested === 'object') {
+              appendStructuredFailure(nested, nestedPrefix, seen, lines);
+            } else if (nested !== undefined) {
+              lines.push(nestedPrefix + ': ' + formatValue(nested));
+            }
+          }
+        };
+        const formatStartupFailure = (reason) => {
+          if (reason !== null && typeof reason === 'object') {
+            const lines = [];
+            appendStructuredFailure(reason, '', new Set(), lines);
+            if (lines.length > 0) return lines.join('\n');
+            try {
+              return JSON.stringify(reason) || labels.host.unknownStructuredFailure;
+            } catch {
+              return labels.host.unserializableStructuredFailure;
+            }
+          }
+          return String(reason ?? labels.host.unknownStartupFailure);
+        };
+        const show = (reason, execution) => {
+          const runtimeFailure = execution?.fault !== undefined && execution.fault !== null;
+          if (!fatalEnabled || phase === 'failed' || phase === 'destroyed' ||
+              (phase === 'entered' && !runtimeFailure)) return;
+          phase = 'failed';
+          frameRate.destroy();
+          setInputEnabled(false);
+          clearStartupWork();
+          // Retain the first cause through teardown and keep Reload alive.
+          cleanupStartupListeners();
+          bindUiKeys();
+          bindStartupInputCapture();
+          bindFatalReload();
+          bindFatalCopy();
+          let details = formatStartupFailure(reason);
+          const notice = fatal;
+          const message = runtimeFailure ? labels.host.runtimeFailed : labels.host.startupFailed;
+          if (/webgpu|adapter-unavailable|no usable (rendering )?backend/i.test(details)) {
+            details += '\n\n' + labels.host.rendererDiagnosis;
+          }
+          // Keep the existing plain-text diagnostic fallback for hosts that
+          // provide only one synthetic HTMLElement in a test harness.
+          if (notice !== null && fatalMessage === notice) {
+            notice.textContent = (runtimeFailure ? labels.host.runtimeFailureTitle : labels.host.startupFailureTitle) + '\n' + message + '\n' + details;
+          } else {
+            setText(fatalMessage, message);
+            setText(fatalDetails, details);
+          }
+          uiMessage = message;
+          uiDiagnostics = details;
+          console.warn?.('[ForgeAX game failure]', message, details);
+          notifyUi();
+          if (startupCache === undefined) disposeUi('loading');
+          setDisplay(loading, 'none');
+          setDisplay(notice, 'grid');
+          setDisplay(fatalReload, 'inline-block');
+          setAttribute(loading, 'aria-hidden', 'true');
+          setAttribute(loading, 'data-fading', 'false');
+          if (gamePage && fatalReload !== null && isElement(fatalReload)) fatalReload.focus?.();
+          if (startupCache !== undefined) {
+            void startupCache.recover(details, () => {
+              // The native/dev startup oracle observes the fatal surface. Keep
+              // recovery nonterminal until its single retry has really failed.
+              uiRecovery = 'retrying';
+              notifyUi();
+              setDisplay(notice, 'none');
+              setDisplay(loading, 'grid');
+              setAttribute(loading, 'aria-hidden', 'false');
+              setText(loadingStatus, labels.host.cacheRefreshing);
+            }).then(result => {
+              if (phase === 'destroyed') return;
+              if (result.status === 'reloaded' || result.status === 'disabled') { disposeUi('loading'); return; }
+              setDisplay(loading, 'none');
+              setAttribute(loading, 'aria-hidden', 'true');
+              setDisplay(notice, 'grid');
+              setText(fatalMessage, message);
+              if (result.status === 'exhausted') {
+                uiRecovery = 'exhausted';
+                uiDiagnostics = details + '\n\n' + labels.host.cacheRetried +
+                  (result.previous ? '\n' + labels.host.firstFailure + '\n' + result.previous : '');
+              } else if (result.status === 'failed') {
+                uiRecovery = 'failed';
+                uiDiagnostics = details + '\n\n' + labels.host.cacheRecoveryFailed + ' ' + result.error;
+              }
+              setText(fatalDetails, uiDiagnostics);
+              notifyUi();
+              disposeUi('loading');
+            });
+          }
+
+        };
+        const prepare = () => {
+          if (!gamePage || (phase !== 'loading' && phase !== 'fading')) return;
+          if (phase === 'fading') {
+            stopFadeCanvasWatch();
+            clearStartupTimeout(fadeTimer);
+            fadeTimer = undefined;
+            setInputEnabled(false);
+            setLoadingControls(true);
+            setAttribute(loading, 'aria-hidden', 'false');
+            setAttribute(loading, 'data-fading', 'false');
+          }
+          phase = 'preparing';
+          shownActivity = labels.phases['first-frame'] ?? labels.loading;
+          notifyUi();
+          latestSubmitted = undefined;
+          submittedFrames = new Set();
+          setText(loadingStatus, labels.phases['first-frame'] ?? labels.loading);
+          armSlowTimer();
+        };
+        const enter = (event) => {
+          if (host !== undefined) frameRate.completed(event);
+          if (!gamePage || phase !== 'preparing') return;
+          if (event === null || typeof event !== 'object') return;
+          if (expectedSession === undefined || event.worldIdentity !== expectedSession) return;
+          if (
+            !Number.isSafeInteger(event.frameId) ||
+            event.frameId < 0 ||
+            !Number.isSafeInteger(event.deviceGeneration) ||
+            event.deviceGeneration < 0
+          ) return;
+          if (
+            latestSubmitted === undefined ||
+            latestSubmitted.canvas !== currentCanvas() ||
+            event.deviceGeneration !== latestSubmitted.deviceGeneration ||
+            (latestSubmitted.worldIdentity !== undefined &&
+              event.worldIdentity !== latestSubmitted.worldIdentity) ||
+            !submittedFrames.has(
+              submissionKey(event.worldIdentity, event.deviceGeneration, event.frameId),
+            )
+          ) return;
+          submittedFrames.delete(
+            submissionKey(event.worldIdentity, event.deviceGeneration, event.frameId),
+          );
+          // A pending completion is still a terminal receipt for this
+          // submitted candidate. Retire it before checking presentation so a
+          // later forged/replayed ready event cannot reuse the same frame.
+          if (event.presentation !== 'ready') return;
+          if (phase === 'fading') return;
+          phase = 'fading';
+          frameRate.completed(event);
+          clearStartupWork();
+          // The game is presentable now; the fade is cosmetic and must not
+          // swallow the first player or scripted input.
+          setInputEnabled(true);
+          startupCache?.complete();
+          runEntered();
+          const fadeGeneration = sessionGeneration;
+          const fadeCanvas = latestSubmitted.canvas;
+          // The hidden overlay keeps neither focus nor its Reload activation:
+          // Enter/Space during the fade belong to the game alone.
+          setLoadingControls(false);
+          showPercent(100);
+          setAttribute(loading, 'data-fading', 'true');
+          setAttribute(loading, 'aria-hidden', 'true');
+          watchFadeCanvas(fadeCanvas);
+          fadeTimer = setStartupTimeout(() => {
+            if (phase !== 'fading' || fadeGeneration !== sessionGeneration) return;
+            if (fadeCanvas !== currentCanvas()) {
+              prepare();
+              return;
+            }
+            stopFadeCanvasWatch();
+            phase = 'entered';
+            notifyUi();
+            disposeUi('loading');
+            setDisplay(loading, 'none');
+            setAttribute(loading, 'data-fading', 'false');
+            cleanupStartupListeners();
+          }, fadeDurationMs);
+        };
+        const destroy = (releaseUi = true) => {
+          if (phase === 'destroyed') return;
+          sessionGeneration += 1;
+          phase = 'destroyed';
+          notifyUi();
+          disposeUi('loading');
+          disposeUi('failure');
+          uiListeners.clear();
+          startupCache?.retire();
+          frameRate.destroy();
+          setInputEnabled(false);
+          // The retired startup owner no longer gates the page's UI.
+          if (releaseUi && gamePage && isElement(gameUi)) gameUi.inert = false;
+          clearStartupWork();
+          cleanupStartupListeners();
+        };
+        const onSubmitted = (event) => {
+          if (phase === 'entered' || phase === 'failed' || phase === 'destroyed') return;
+          const canvas = eventCanvas(event);
+          if (canvas !== currentCanvas()) return;
+          const detail = event?.detail;
+          if (
+            detail !== null &&
+            typeof detail === 'object' &&
+            Number.isSafeInteger(detail.frameId) &&
+            detail.frameId >= 0 &&
+            Number.isSafeInteger(detail.deviceGeneration) &&
+            detail.deviceGeneration >= 0 &&
+            expectedSession !== undefined &&
+            detail.worldIdentity === expectedSession
+          ) {
+            if (
+              latestSubmitted !== undefined &&
+              (detail.deviceGeneration !== latestSubmitted.deviceGeneration ||
+                canvas !== latestSubmitted.canvas)
+            ) {
+              if (phase === 'fading') prepare();
+              else submittedFrames = new Set();
+            }
+            latestSubmitted = {
+              canvas,
+              frameId: detail.frameId,
+              deviceGeneration: detail.deviceGeneration,
+              worldIdentity: detail.worldIdentity,
+            };
+            submittedFrames.add(
+              submissionKey(detail.worldIdentity, detail.deviceGeneration, detail.frameId),
+            );
+          }
+        };
+        const onCompleted = (event) => {
+          if (eventCanvas(event) === currentCanvas()) enter(event?.detail);
+        };
+        const onVisibilityChange = () => {
+          frameRate.visibilityChanged();
+          if (isForeground()) {
+            armSlowTimer();
+          } else {
+            accountForegroundTime();
+            clearStartupTimeout(slowTimer);
+            slowTimer = undefined;
+          }
+        };
+        // A page kept in the back/forward cache resumes as it was.
+        const onPageHide = (event) => {
+          if (event?.persisted !== true) destroy();
+        };
+        const onError = (event) => {
+          if (event?.error !== undefined) {
+            show(event.error);
+            return;
+          }
+          const target = event?.target;
+          const source =
+            target !== null &&
+            target !== undefined &&
+            (typeof target.src === 'string' || typeof target.href === 'string')
+              ? target.src ?? target.href
+              : undefined;
+          if (source !== undefined || event?.message !== undefined) {
+            show({
+              name: 'ScriptResourceError',
+              message: event?.message ?? 'startup resource failed to load',
+              ...(source === undefined ? {} : { detail: { source } }),
+            });
+            return;
+          }
+          show(event);
+        };
+        const onUnhandledRejection = (event) => show(event?.reason ?? event);
+        const setLoadingControls = (active) => {
+          if (loading !== null && isElement(loading)) {
+            loading.inert = !active;
+            const focused = document.activeElement;
+            if (!active && focused !== null && focused !== undefined && typeof loading.contains === 'function' && loading.contains(focused)) {
+              focused.blur?.();
+            }
+          }
+          if (
+            loadingReload === null ||
+            !isElement(loadingReload) ||
+            typeof loadingReload.addEventListener !== 'function'
+          ) return;
+          const listen = active ? 'addEventListener' : 'removeEventListener';
+          loadingReload[listen]('click', reload);
+          loadingReload[listen]('keydown', onStartupControlKey);
+          loadingReload[listen]('keyup', onStartupControlKey);
+        };
+        const bindUiKeys = () => {
+          for (const root of [loading, fatal]) {
+            root?.addEventListener?.('keydown', onStartupControlKey);
+            root?.addEventListener?.('keyup', onStartupControlKey);
+          }
+        };
+        bindUiKeys();
+        const cleanupStartupListeners = () => {
+          for (const root of [loading, fatal]) {
+            root?.removeEventListener?.('keydown', onStartupControlKey);
+            root?.removeEventListener?.('keyup', onStartupControlKey);
+          }
+          if (typeof window.removeEventListener === 'function') {
+            window.removeEventListener('forgeax:frame-submitted', onSubmitted, { capture: true });
+            window.removeEventListener('forgeax:frame-completed', onCompleted, { capture: true });
+            window.removeEventListener('visibilitychange', onVisibilityChange);
+            window.removeEventListener('pagehide', onPageHide);
+            window.removeEventListener('error', onError, { capture: true });
+            window.removeEventListener('unhandledrejection', onUnhandledRejection);
+          }
+          removeStartupInputCapture();
+          if (loadingReload !== null && typeof loadingReload.removeEventListener === 'function') {
+            loadingReload.removeEventListener('click', reload);
+            loadingReload.removeEventListener('keydown', onStartupControlKey);
+            loadingReload.removeEventListener('keyup', onStartupControlKey);
+          }
+          if (
+            fatalReload !== null &&
+            typeof fatalReload.removeEventListener === 'function'
+          ) {
+            fatalReload.removeEventListener('click', reload);
+            fatalReload.removeEventListener('keydown', onStartupControlKey);
+            fatalReload.removeEventListener('keyup', onStartupControlKey);
+          }
+          if (fatalCopy !== null && typeof fatalCopy.removeEventListener === 'function') {
+            fatalCopy.removeEventListener('click', onCopyDiagnostics);
+            fatalCopy.removeEventListener('keydown', onStartupControlKey);
+            fatalCopy.removeEventListener('keyup', onStartupControlKey);
+          }
+        };
+        setLoadingControls(true);
+        const bindFatalReload = () => {
+          if (
+            fatalReload === null ||
+            !isElement(fatalReload) ||
+            typeof fatalReload.addEventListener !== 'function'
+          ) return;
+          fatalReload.addEventListener('click', reload);
+          fatalReload.addEventListener('keydown', onStartupControlKey);
+          fatalReload.addEventListener('keyup', onStartupControlKey);
+        };
+        const bindFatalCopy = () => {
+          if (
+            fatalCopy === null ||
+            !isElement(fatalCopy) ||
+            typeof fatalCopy.addEventListener !== 'function'
+          ) return;
+          fatalCopy.addEventListener('click', onCopyDiagnostics);
+          fatalCopy.addEventListener('keydown', onStartupControlKey);
+          fatalCopy.addEventListener('keyup', onStartupControlKey);
+        };
+        if (gamePage) {
+          // Render Worker recovery replaces its transferred canvas. Capture
+          // nonbubbling receipts on the stable page and admit only its current
+          // canvas; retired or unrelated surfaces cannot enter this game.
+          window.addEventListener('forgeax:frame-submitted', onSubmitted, { capture: true });
+          window.addEventListener('forgeax:frame-completed', onCompleted, { capture: true });
+          window.addEventListener('visibilitychange', onVisibilityChange);
+          window.addEventListener('pagehide', onPageHide);
+          bindStartupInputCapture();
+        }
+        if (fatalEnabled) {
+          // Keep module/resource errors observable even when a workspace or
+          // preview page intentionally starts with no loading overlay.
+          window.addEventListener('error', onError, { capture: true });
+          window.addEventListener('unhandledrejection', onUnhandledRejection);
+        }
+        if (gamePage) {
+          setInputEnabled(false);
+          armSlowTimer();
+        } else {
+          setDisplay(loading, 'none');
+        }
+        const bindSession = (session) => {
+          if (typeof session !== 'string' || session.length === 0) return;
+          frameRate.bindSession(session);
+          if (phase === 'entered' || phase === 'failed' || phase === 'destroyed') return;
+          if (expectedSession === session) return;
+          expectedSession = session;
+          sessionGeneration += 1;
+          latestSubmitted = undefined;
+          submittedFrames = new Set();
+          if (phase === 'loading' || phase === 'preparing' || phase === 'fading') {
+            accountForegroundTime();
+            clearStartupWork();
+            if (phase === 'fading') setLoadingControls(true);
+            phase = 'loading';
+            setInputEnabled(false);
+            setDisplay(loading, 'grid');
+            setDisplay(fatal, 'none');
+            setAttribute(loading, 'aria-hidden', 'false');
+            setAttribute(loading, 'data-fading', 'false');
+            // A rebound session keeps showing the latest measured work.
+            if (lastView === undefined) setText(loadingStatus, labels.loading);
+            else progress(lastView);
+            armSlowTimer();
+          }
+        };
+        const startup = Object.freeze({
+          ready: () => startupCache?.ready() ?? Promise.resolve(),
+          prepare,
+          enter,
+          fail: show,
+          destroy,
+          bindInput,
+          bindSession,
+          submitted: (detail) => onSubmitted({ target: currentCanvas(), detail }),
+          visibilityChanged: onVisibilityChange,
+          progress,
+          inspect: snapshotUi,
+          onEntered,
+        });
+        if (phase !== 'destroyed' && gamePage && loading !== null) {
+            const root = loading;
+            const ownedListeners = new Set();
+            let retired = false;
+            let cleanup;
+            uiDisposers.set('loading', () => {
+              retired = true;
+              for (const listener of ownedListeners) uiListeners.delete(listener);
+              ownedListeners.clear();
+              cleanup?.();
+            });
+            try {
+              cleanup = ((screen) => {
+const status = screen.root.querySelector('.store-status');
+const bar = screen.root.querySelector('.store-bar i');
+screen.subscribe((state) => {
+  const percent = Math.max(0, Math.min(100, Math.round(state.progress.percent)));
+  bar.style.width = percent + '%';
+  status.textContent = (state.slow ? '연결이 느립니다… ' : '관리실 CCTV 연결 중… ') + percent + '%';
+});
+})(Object.freeze({
+                kind: 'loading', root, document, reload, copyDiagnostics,
+                subscribe(listener) {
+                  if (retired || typeof listener !== 'function') return () => {};
+                  ownedListeners.add(listener); uiListeners.add(listener); listener(snapshotUi());
+                  return () => { ownedListeners.delete(listener); uiListeners.delete(listener); };
+                }
+              }));
+              if (typeof cleanup !== 'function') cleanup = undefined;
+              if (retired) cleanup?.();
+            } catch (error) {
+              console.error('[ForgeAX startup UI mount]', error);
+              disposeUi('loading');
+            }
+          }
+if (phase !== 'destroyed' && fatal !== null) {
+            const root = fatal;
+            const ownedListeners = new Set();
+            let retired = false;
+            let cleanup;
+            uiDisposers.set('failure', () => {
+              retired = true;
+              for (const listener of ownedListeners) uiListeners.delete(listener);
+              ownedListeners.clear();
+              cleanup?.();
+            });
+            try {
+              cleanup = ((screen) => {
+const detail = screen.root.querySelector('.store-detail');
+const copy = screen.root.querySelector('.store-copy');
+const retry = screen.root.querySelector('.store-retry');
+screen.subscribe((state) => {
+  detail.textContent = state.message + (state.diagnostics ? '\n' + state.diagnostics : '');
+  copy.textContent = state.copyStatus === 'copied' ? '복사했습니다' : state.copyStatus === 'failed' ? '복사하지 못했습니다' : '진단 정보 복사';
+});
+const onCopy = () => { void screen.copyDiagnostics(); };
+retry.addEventListener('click', screen.reload);
+copy.addEventListener('click', onCopy);
+return () => {
+  retry.removeEventListener('click', screen.reload);
+  copy.removeEventListener('click', onCopy);
+};
+})(Object.freeze({
+                kind: 'failure', root, document, reload, copyDiagnostics,
+                subscribe(listener) {
+                  if (retired || typeof listener !== 'function') return () => {};
+                  ownedListeners.add(listener); uiListeners.add(listener); listener(snapshotUi());
+                  return () => { ownedListeners.delete(listener); uiListeners.delete(listener); };
+                }
+              }));
+              if (typeof cleanup !== 'function') cleanup = undefined;
+              if (retired) cleanup?.();
+            } catch (error) {
+              console.error('[ForgeAX startup UI mount]', error);
+              disposeUi('failure');
+            }
+          }
+        if (host === undefined) globalThis.__forgeaxStartup = startup;
+        return startup;
+      })(undefined);
+</script>
+    <script>
+      (() => {
+        // This inert marker keeps generated pages inspectable by older hosts
+        // that only parse the fatal diagnostic hook.
+        const startupFailureText = 'ForgeAX game failed to start.\n' + 'Unable to start the game.';
+        void startupFailureText;
+      })();
+    </script>
+  </body>
+</html>
