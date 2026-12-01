@@ -24,3 +24,14 @@
 - Workaround: rename `.forgeax/sdk-build-cache.json` (here to `sdk-build-cache.json.disabled`) and delete `.forgeax/ddc/build-cache`; `readSdkBuildCache` then returns no seed, products are cooked locally, and `dev start` reaches `ready` on the hardware backend.
 - Suggested fix: normalise path separators of relocated strings (or of the `productsBySource` keys) to the host's native form, as `canonicalScriptableSourcePath` already does for identities.
 - Status: workaround
+
+### 2026-12-02 — Release build omits the render kernel WASM, so the page requests it and gets 404
+
+- Scope: build (Engine 0.8.0-dev.1.ace3ac0f3602, Windows 11)
+- Reproduction: `pnpm exec forgeax project build --out-dir release --base ./`, serve `release/` from a static host (GitHub Pages here) and open the page.
+- Expected: every file the page requests is in `release/`.
+- Actual: `GET assets/forgeax_render_kernel_wasm_bg.wasm` returns 404. No console error and the game runs, but the release then differs from `dev start`, where Vite serves the file from `@forgeax/engine-render-kernel/dist/`.
+- Cause: `@forgeax/engine-render-kernel/dist/hot-path.mjs` resolves the default path through a variable (`const defaultWasmRel = "./forgeax_render_kernel_wasm_bg.wasm"; new URL(defaultWasmRel, import.meta.url)`), so Vite's `new URL('<literal>', import.meta.url)` asset detection never sees the file and does not emit it.
+- Workaround: after the build, copy `@forgeax/engine-render-kernel/dist/forgeax_render_kernel_wasm_bg.wasm` into `release/assets/` (the glue resolves it relative to its chunk there).
+- Suggested fix: write the literal inside the `new URL(...)` call, or have the build emit the file and pass its URL to the init function.
+- Status: workaround
