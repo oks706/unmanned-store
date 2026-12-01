@@ -1,0 +1,32 @@
+{
+  "description": "The store owner's phone call, the robots' goodbye line, and phone, door chime and shutter bang effects.",
+  "tasks": [
+    {
+      "id": "owner_call",
+      "model_type": "qwen3_tts_voicedesign",
+      "settings": {
+        "seed": 5001,
+        "model_mode": "korean",
+        "duration_seconds": 120,
+        "alt_prompt": "A Korean man in his late forties who runs a small convenience store, calling his new night-shift worker on the phone. Friendly and casual but a little tired and uneasy, natural conversational pace with short pauses between sentences.",
+        "prompt": "아, 여보세요? 오늘 처음 오신 야간 근무자분 맞죠? 나 사장이에요. 첫날이라 신경 쓰여서 전화했어요.\n우리 가게가 무인 매장이라 밤에는 손님이 거의 없어요. 대신 안내 로봇들이 있는데, 얘네가 밤만 되면 좀 이상하게 돌아다녀요. 수리 기사도 원인을 모르겠대요.\n책상에 모니터 있죠? 그거 켜면 시시티비 볼 수 있어요. 희한하게 카메라로 비추고 있으면 걔네가 꼼짝을 안 해요. 근데 모니터가 전기를 엄청 먹으니까, 계속 켜 두진 말고요.\n문 앞에 뭐가 오면 딩동 소리가 날 거예요. 그러면 문 앞 조명 켜서 확인하고, 로봇이 서 있으면 바로 셔터 내려요.\n셔터 내리고 좀 기다리면 걔들이 알아서 돌아가요. 갈 때 인사하고 가니까, 인사 들리면 셔터 다시 올려도 돼요. 셔터도 전기 먹거든요.\n아, 전기 다 떨어지면... 음, 그건 안 생기게 해요. 여섯 시 되면 퇴근이에요. 첫날이니까 금방 지나갈 거예요. 그럼 수고해요."
+      }
+    },
+    {
+      "id": "voice_goodbye_ko_flat",
+      "model_type": "qwen3_tts_voicedesign",
+      "settings": {
+        "seed": 2102,
+        "model_mode": "korean",
+        "duration_seconds": 6,
+        "prompt": "안녕히 가세요.",
+        "alt_prompt": "A cheap automated store greeting machine. Robotic monotone female voice, every syllable the same length and pitch, cold and lifeless, speaking Korean slowly."
+      }
+    },
+    { "id": "sfx_phone_ring", "model_type": "stable_audio3_small_sfx", "settings": { "seed": 5101, "duration_seconds": 4, "prompt": "An old office desk telephone ringing, classic electronic ring tone, two rings in a quiet room." } },
+    { "id": "sfx_phone_pickup", "model_type": "stable_audio3_small_sfx", "settings": { "seed": 5102, "duration_seconds": 1, "prompt": "A telephone handset being picked up from its cradle, a single plastic click." } },
+    { "id": "sfx_phone_hangup", "model_type": "stable_audio3_small_sfx", "settings": { "seed": 5103, "duration_seconds": 1, "prompt": "A telephone handset being put down onto its cradle with a firm plastic click." } },
+    { "id": "sfx_door_chime", "model_type": "stable_audio3_small_sfx", "settings": { "seed": 5104, "duration_seconds": 2, "prompt": "A two-tone electronic door chime, ding dong, the entrance sensor of a convenience store, clean and clear." } },
+    { "id": "sfx_shutter_bang", "model_type": "stable_audio3_small_sfx", "settings": { "seed": 5105, "duration_seconds": 3, "prompt": "Something heavy banging slowly against a metal roller shutter from the other side, three dull metallic thuds." } }
+  ]
+}

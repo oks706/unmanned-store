@@ -1,0 +1,44 @@
+{
+  "description": "The two sentences the owner-call take (005-call) skipped, spoken again in the same voice by cloning that take, so they can be spliced back into the gap after '바로 셔터 내려요.'",
+  "tasks": [
+    {
+      "id": "call_fix_6001",
+      "model_type": "qwen3_tts_base",
+      "settings": {
+        "seed": 6001,
+        "model_mode": "korean",
+        "audio_prompt_type": "A",
+        "audio_guide": "G:/ForgeAX/unmanned-store/.assetgen/ref/owner-call-ref.wav",
+        "alt_prompt": "문 앞에 뭐가 오면 딩동 소리가 날 거예요. 그러면 문 앞 조명 켜서 확인하고, 로봇이 서 있으면 바로 셔터 내려요.",
+        "prompt": "셔터 내리고 좀 기다리면 걔들이 알아서 돌아가요. 갈 때 인사하고 가니까, 인사 들리면 셔터 다시 올려도 돼요.",
+        "duration_seconds": 20
+      }
+    },
+    {
+      "id": "call_fix_6002",
+      "model_type": "qwen3_tts_base",
+      "settings": {
+        "seed": 6002,
+        "model_mode": "korean",
+        "audio_prompt_type": "A",
+        "audio_guide": "G:/ForgeAX/unmanned-store/.assetgen/ref/owner-call-ref.wav",
+        "alt_prompt": "문 앞에 뭐가 오면 딩동 소리가 날 거예요. 그러면 문 앞 조명 켜서 확인하고, 로봇이 서 있으면 바로 셔터 내려요.",
+        "prompt": "셔터 내리고 좀 기다리면 걔들이 알아서 돌아가요. 갈 때 인사하고 가니까, 인사 들리면 셔터 다시 올려도 돼요.",
+        "duration_seconds": 20
+      }
+    },
+    {
+      "id": "call_fix_6003",
+      "model_type": "qwen3_tts_base",
+      "settings": {
+        "seed": 6003,
+        "model_mode": "korean",
+        "audio_prompt_type": "A",
+        "audio_guide": "G:/ForgeAX/unmanned-store/.assetgen/ref/owner-call-ref.wav",
+        "alt_prompt": "문 앞에 뭐가 오면 딩동 소리가 날 거예요. 그러면 문 앞 조명 켜서 확인하고, 로봇이 서 있으면 바로 셔터 내려요.",
+        "prompt": "셔터 내리고 좀 기다리면 걔들이 알아서 돌아가요. 갈 때 인사하고 가니까, 인사 들리면 셔터 다시 올려도 돼요.",
+        "duration_seconds": 20
+      }
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "unmanned-store",
+  "name": "무인 매장 야간 관리",
+  "schemaVersion": "3.0.0",
+  "assetLibraries": [
+    "@forgeax/engine/content"
+  ],
+  "roots": {
+    "engine": "9ec92623-6314-5f1f-8460-f422ce1968a4",
+    "frontend": "52eee568-9541-576a-8b6e-58ba8a074591",
+    "build": "52ab0a2d-2e12-5f1b-87ea-f3beb0a4f055"
+  }
+}

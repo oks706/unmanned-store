@@ -1,0 +1,112 @@
+{
+  "importSettings": {
+    "defaultSceneIndex": 0,
+    "diagnostics": {
+      "matrixTrsCoexistNodes": [],
+      "nodeNames": [
+        "robot-a"
+      ],
+      "unsupportedExtensions": []
+    }
+  },
+  "importer": "gltf",
+  "kind": "external-asset-package",
+  "schemaVersion": 1,
+  "source": "robot-a.glb",
+  "sourceOverrideDescriptors": [
+    {
+      "payloadSchema": {
+        "additionalProperties": true,
+        "properties": {
+          "materialSlotDefaultOverrides": {
+            "additionalProperties": {
+              "nullable": true,
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "materialSlots": {
+            "items": {
+              "additionalProperties": true,
+              "properties": {
+                "defaultMaterialGuid": {
+                  "type": "string"
+                },
+                "slotName": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "sourceKey": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "slotName"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "semantic": "mesh-material-slot-defaults",
+      "sourceKey": "mesh:robot-a"
+    }
+  ],
+  "sourceOverrides": {
+    "mesh:robot-a": {
+      "materialSlots": [
+        {
+          "defaultMaterialGuid": "01a231f6-4710-7479-a93b-54a8b867d848",
+          "slotName": "robot-a",
+          "sourceKey": "material:robot-a"
+        }
+      ]
+    }
+  },
+  "subAssets": [
+    {
+      "guid": "01a231f6-4710-7479-a93b-54a7fe74c9a9",
+      "kind": "mesh",
+      "name": "robot-a",
+      "sourceIndex": 0,
+      "sourceKey": "mesh:robot-a"
+    },
+    {
+      "guid": "01a231f6-4710-7479-a93b-54a8b867d848",
+      "kind": "material",
+      "name": "robot-a",
+      "sourceIndex": 0,
+      "sourceKey": "material:robot-a"
+    },
+    {
+      "guid": "01a231f6-4710-7479-a93b-54a9b07b68f5",
+      "kind": "scene",
+      "name": "robot-a",
+      "sourceIndex": 0,
+      "sourceKey": "scene:robot-a"
+    },
+    {
+      "guid": "01a231f6-4710-7479-a93b-54aaf132b8ff",
+      "kind": "texture",
+      "name": "robot-a-basecolor",
+      "sourceIndex": 0,
+      "sourceKey": "texture:robot-a-basecolor"
+    },
+    {
+      "guid": "01a231f6-4710-7479-a93b-54aba416c73d",
+      "kind": "texture",
+      "name": "robot-a-metalrough",
+      "sourceIndex": 1,
+      "sourceKey": "texture:robot-a-metalrough"
+    },
+    {
+      "guid": "01a231f6-4710-7479-a93b-54acc958cd6e",
+      "kind": "sampler",
+      "sourceIndex": 0,
+      "sourceKey": "sampler"
+    }
+  ]
+}

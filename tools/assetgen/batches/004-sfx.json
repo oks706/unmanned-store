@@ -1,0 +1,16 @@
+{
+  "description": "Sound effects and ambience for night 1.",
+  "tasks": [
+    { "id": "sfx_shutter_close", "model_type": "stable_audio3_small_sfx", "settings": { "seed": 4001, "duration_seconds": 3, "prompt": "A heavy metal security roller shutter rattling down fast and slamming shut on the floor, loud metallic clang, indoor room." } },
+    { "id": "sfx_shutter_open", "model_type": "stable_audio3_small_sfx", "settings": { "seed": 4002, "duration_seconds": 3, "prompt": "A metal roller shutter rattling upward and retracting into its housing, mechanical rattle, indoor room." } },
+    { "id": "sfx_button", "model_type": "stable_audio3_small_sfx", "settings": { "seed": 4003, "duration_seconds": 1, "prompt": "A single chunky plastic push button click on an old control panel, close and dry." } },
+    { "id": "sfx_power_down", "model_type": "stable_audio3_small_sfx", "settings": { "seed": 4004, "duration_seconds": 5, "prompt": "An electrical power failure: humming machines winding down, fluorescent lights shutting off with a descending whine and a final heavy relay clunk, then silence." } },
+    { "id": "sfx_jumpscare", "model_type": "stable_audio3_small_sfx", "settings": { "seed": 4005, "duration_seconds": 3, "prompt": "A sudden loud robotic screech mixed with distorted digital static and a harsh electronic shriek, horror jumpscare sting." } },
+    { "id": "sfx_six_am", "model_type": "stable_audio3_small_sfx", "settings": { "seed": 4006, "duration_seconds": 5, "prompt": "A gentle electronic shop door chime, three soft bell tones, followed by faint morning birds outside." } },
+    { "id": "sfx_printer", "model_type": "stable_audio3_small_sfx", "settings": { "seed": 4007, "duration_seconds": 3, "prompt": "A thermal receipt printer whirring and printing a long receipt, small motor buzz, paper tearing at the end." } },
+    { "id": "sfx_cctv_switch", "model_type": "stable_audio3_small_sfx", "settings": { "seed": 4008, "duration_seconds": 1, "prompt": "A short burst of analog video static noise with a relay click, a CCTV monitor switching channels." } },
+    { "id": "sfx_monitor_up", "model_type": "stable_audio3_small_sfx", "settings": { "seed": 4009, "duration_seconds": 2, "prompt": "An old CRT monitor powering on with a high pitched whine and a soft static crackle." } },
+    { "id": "amb_store_hum", "model_type": "stable_audio3_small_sfx", "settings": { "seed": 4010, "duration_seconds": 12, "prompt": "An empty convenience store at night, steady fluorescent light hum and a refrigerator compressor drone, quiet constant room tone." } },
+    { "id": "sfx_robot_motor", "model_type": "stable_audio3_small_sfx", "settings": { "seed": 4011, "duration_seconds": 6, "prompt": "A small service robot's electric wheel motor whirring steadily while it rolls slowly on a tiled floor, continuous mechanical hum." } }
+  ]
+}

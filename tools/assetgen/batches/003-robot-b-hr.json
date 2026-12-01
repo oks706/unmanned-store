@@ -1,0 +1,18 @@
+{
+  "description": "Robot B again at TRELLIS.2's finest shape resolution (1536 cascade) with the default face budget, to clean up the thin wire basket.",
+  "tasks": [
+    {
+      "id": "robot_b_helper_3d_hr",
+      "model_type": "trellis2_shape",
+      "image_refs_from": "001-first-look:robot_b_helper",
+      "settings": {
+        "seed": 42,
+        "prompt": "helper_robot_b_hr",
+        "model_mode": 3,
+        "custom_settings": { "max_faces": 100000, "max_tokens": 49152 },
+        "temporal_upsampling": "trellis2_texture",
+        "temporal_postprocessing_parameters": { "texture_resolution": 1024, "texture_size": 2048, "texture_max_faces": 0, "texture_guidance": 1.0 }
+      }
+    }
+  ]
+}

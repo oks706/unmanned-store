@@ -1,0 +1,65 @@
+# 무인 매장 야간 관리
+
+한국어 | [English](README.en.md)
+
+24시간 무인 편의점 뒤편 관리실에서 야간 관리자로 일하는 짧은 공포 게임입니다. 밤이 되면 매장 안내
+로봇들이 이상하게 움직이기 시작합니다. CCTV로 지켜보고, 셔터와 문 앞 조명으로 버티며 아침 6시까지
+살아남으세요. 1일차(실제 약 7분)만 있는 데모입니다.
+
+**지금 플레이하기: <https://oks706.github.io/unmanned-store/>** (PC의 Chrome, Edge 권장)
+
+## 조작
+
+| 키 | 동작 |
+|:--|:--|
+| `Enter` | 근무 시작 / 다시 하기 |
+| 마우스를 화면 좌우 끝으로 | 왼쪽·오른쪽 문 보기 |
+| `Space` | CCTV 모니터 올리기·내리기 |
+| `1`~`6` | CCTV 카메라 전환 (모니터를 올린 뒤) |
+| `Q` / `E` | 왼쪽 / 오른쪽 셔터 (모니터를 내린 상태에서) |
+| `A` / `D` | 왼쪽 / 오른쪽 문 앞 조명 (CCTV를 보면서도 가능) |
+| `C` | 전화 받기 / 끊기 |
+
+- 근무를 시작하면 사장님에게서 전화가 옵니다. 전화를 받으면 규칙을 설명해 줍니다.
+- CCTV에 비친 로봇은 움직이지 않습니다. 대신 모니터, 셔터, 조명은 모두 전력을 씁니다.
+- 문 앞에 무언가 오면 "딩동" 소리가 납니다. 로봇은 돌아갈 때 인사를 합니다.
+- WebGPU를 지원하는 브라우저(최신 Chrome, Edge)에서 가장 잘 동작합니다. 소리를 켜고 플레이하세요.
+
+## 사용한 오픈소스
+
+이 게임은 오픈소스 웹 게임 엔진 **[ForgeAX Engine](https://github.com/ForgeAX/forgeax-engine)**
+(Apache License 2.0)으로 만들었습니다. 3D 렌더링(WebGPU, WebGL2 대체 경로), ECS 게임 로직, 오디오,
+UI, 웹 빌드를 모두 이 엔진으로 구현했습니다. 사용한 버전은 `@forgeax/engine` 0.8.0-dev.1입니다.
+
+로봇 3D 모델, 음성, 효과음은 로컬 PC에서 오픈 모델(WanGP로 실행한 Z-Image, TRELLIS.2, Qwen3-TTS,
+Stable Audio 3)로 생성했습니다. 모델별 라이선스는 [CREDITS.md](CREDITS.md)에 있습니다.
+
+## 라이선스
+
+이 게임의 코드와 에셋은 **All rights reserved**입니다. 공개된 페이지에서 플레이하는 것은 자유지만,
+저작권자의 허락 없이 복사, 수정, 재배포하거나 다른 프로젝트에 쓸 수 없습니다. 자세한 내용은
+[LICENSE](LICENSE)에 있습니다. ForgeAX Engine 등 제3자 구성 요소는 각자의 라이선스를 따릅니다
+([THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)).
+
+## 개발
+
+Node.js 22.13 이상과 pnpm이 필요합니다.
+
+```bash
+pnpm install
+pnpm exec forgeax dev start          # 개발 서버와 게임 창
+pnpm test                            # 규칙, 경로, CCTV 시야, 통화 자막 단위 테스트
+pnpm exec forgeax project play scripts/playthrough.mjs --json   # 브라우저 플레이 테스트
+pnpm exec forgeax project build --out-dir release --base ./      # 정적 웹 빌드
+```
+
+| 경로 | 내용 |
+|:--|:--|
+| `assets/shared/` | 매장 평면도, 로봇 경로와 상태 변화, CCTV 시야, 밤 규칙, 사장님 통화 대본과 자막 |
+| `assets/*.pack.ts` | 재질, 도형, 씬, 관리실(시점·CCTV), 밤 규칙, 소리, 빌드 설정(로딩 화면) |
+| `assets/ui/` | HUD, 전화, CCTV 화면, 로딩 화면 |
+| `assets/models/`, `assets/audio/` | 생성한 로봇 3D 모델, 음성, 효과음 |
+| `tools/assetgen/` | 로컬 생성 모델(WanGP)로 에셋을 만든 프롬프트와 스크립트 |
+| `docs/` | 설계, 엔진 사용 계획, 사용한 모델과 라이선스 |
+
+에셋 출처와 라이선스는 [CREDITS.md](CREDITS.md)에 있습니다.

@@ -1,0 +1,34 @@
+# Dependencies and generated engine outputs
+node_modules/
+dist/
+release/
+.forgeax/
+pack-index.json
+
+# Raw AI generation outputs (curated results are copied into assets/)
+.assetgen/
+
+# Asset library downloads (keep the folder markers)
+.assetlib/downloads/*
+.assetlib/staging/*
+!.assetlib/downloads/.gitkeep
+!.assetlib/staging/.gitkeep
+
+# Local tooling
+.env
+*.log
+__pycache__/
+*.pyc
+
+# Playthrough and look-dev captures
+artifacts/
+
+# AI coding-tool guides added by the ForgeAX template (kept locally, not published)
+AGENTS.md
+AGENTS.zh-CN.md
+skills/
+.agents/
+.claude/
+.codebuddy/
+.cursor/
+.workbuddy/

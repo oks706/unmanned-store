@@ -1,0 +1,64 @@
+{
+  "description": "3D models for robots B and D, and flat robotic voice takes to be processed into the later, more mechanical announcements.",
+  "tasks": [
+    {
+      "id": "robot_b_helper_3d",
+      "model_type": "trellis2_shape",
+      "image_refs_from": "001-first-look:robot_b_helper",
+      "settings": {
+        "seed": 42,
+        "prompt": "helper_robot_b",
+        "model_mode": 2,
+        "custom_settings": { "max_faces": 40000, "max_tokens": 49152 },
+        "temporal_upsampling": "trellis2_texture",
+        "temporal_postprocessing_parameters": { "texture_resolution": 1024, "texture_size": 2048, "texture_max_faces": 0, "texture_guidance": 1.0 }
+      }
+    },
+    {
+      "id": "robot_d_kiosk_3d",
+      "model_type": "trellis2_shape",
+      "image_refs_from": "001-first-look:robot_d_kiosk",
+      "settings": {
+        "seed": 42,
+        "prompt": "kiosk_robot_d",
+        "model_mode": 2,
+        "custom_settings": { "max_faces": 40000, "max_tokens": 49152 },
+        "temporal_upsampling": "trellis2_texture",
+        "temporal_postprocessing_parameters": { "texture_resolution": 1024, "texture_size": 2048, "texture_max_faces": 0, "texture_guidance": 1.0 }
+      }
+    },
+    {
+      "id": "voice_welcome_ko_flat",
+      "model_type": "qwen3_tts_voicedesign",
+      "settings": {
+        "seed": 2002,
+        "model_mode": "korean",
+        "prompt": "어서 오세요. 이십사 시간 무인 매장입니다. 필요한 물건이 있으시면 언제든 저를 불러 주세요.",
+        "alt_prompt": "A synthetic text-to-speech voice of an old convenience store robot. Completely flat monotone pitch, mechanical evenly paced syllables, no emotion at all, clipped word endings, slightly metallic and nasal, speaking Korean.",
+        "duration_seconds": 15
+      }
+    },
+    {
+      "id": "voice_hello_ko_flat_a",
+      "model_type": "qwen3_tts_voicedesign",
+      "settings": {
+        "seed": 2101,
+        "model_mode": "korean",
+        "prompt": "어서 오세요.",
+        "alt_prompt": "A synthetic text-to-speech voice of an old convenience store robot. Completely flat monotone pitch, mechanical evenly paced syllables, no emotion at all, clipped word endings, slightly metallic and nasal, speaking Korean.",
+        "duration_seconds": 6
+      }
+    },
+    {
+      "id": "voice_hello_ko_flat_b",
+      "model_type": "qwen3_tts_voicedesign",
+      "settings": {
+        "seed": 2102,
+        "model_mode": "korean",
+        "prompt": "어서 오세요.",
+        "alt_prompt": "A cheap automated store greeting machine. Robotic monotone female voice, every syllable the same length and pitch, cold and lifeless, speaking Korean slowly.",
+        "duration_seconds": 6
+      }
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1.0.0",
+  "kind": "external-asset-package",
+  "importer": "ui",
+  "source": "hud.ui.html",
+  "importSettings": {},
+  "subAssets": [
+    {
+      "guid": "01a231e0-fbb8-7081-9c0e-b426a63791c7",
+      "sourceIndex": 0,
+      "kind": "ui",
+      "sourceKey": "ui:document"
+    }
+  ]
+}

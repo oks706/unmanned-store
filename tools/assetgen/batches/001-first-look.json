@@ -1,0 +1,88 @@
+{
+  "description": "First look: four store-robot design candidates, one Korean announcement line, two ambience effects, and one image-to-3D pipeline test.",
+  "tasks": [
+    {
+      "id": "robot_a_guide",
+      "model_type": "z_image",
+      "settings": {
+        "seed": 1001,
+        "resolution": "1024x1024",
+        "prompt": "A friendly retail guide robot from an unmanned 24-hour convenience store. Slim upright body about the height of a person, glossy white plastic shell with mint green accents, a flat tablet screen as its face showing two simple glowing eyes and a small smile, thin jointed arms, one hand holding a handheld barcode scanner, a round wheeled base. Full body product render, entire robot visible and centered, three-quarter front view, plain light grey seamless background, soft even studio lighting, clean simple shapes for a 3D game asset, no text, no logo, no watermark."
+      }
+    },
+    {
+      "id": "robot_b_helper",
+      "model_type": "z_image",
+      "settings": {
+        "seed": 1002,
+        "resolution": "1024x1024",
+        "prompt": "A small round shopping helper robot from an unmanned convenience store. Knee-high dome-shaped body in slightly scratched white plastic with orange stripes, one large round camera lens as its single eye, a wire shopping basket mounted on top, three small omni wheels. Full body product render, entire robot visible and centered, three-quarter front view, plain light grey seamless background, soft even studio lighting, clean simple shapes for a 3D game asset, no text, no logo, no watermark."
+      }
+    },
+    {
+      "id": "robot_c_clerk",
+      "model_type": "z_image",
+      "settings": {
+        "seed": 1003,
+        "resolution": "1024x1024",
+        "prompt": "A humanoid store clerk robot from an unmanned convenience store, built like a smooth featureless mannequin, matte beige plastic limbs with visible ball joints, an oval faceless head with a single thin horizontal LED strip where the eyes should be, wearing a plain green work apron, standing stiffly with arms at its sides. Full body product render, entire robot visible and centered, three-quarter front view, plain light grey seamless background, soft even studio lighting, clean simple shapes for a 3D game asset, no text, no logo, no watermark."
+      }
+    },
+    {
+      "id": "robot_d_kiosk",
+      "model_type": "z_image",
+      "settings": {
+        "seed": 1004,
+        "resolution": "1024x1024",
+        "prompt": "A mobile self-checkout kiosk robot from an unmanned convenience store. A boxy grey metal kiosk body with a touchscreen face showing two simple pixel eyes, a receipt printer slot, two segmented robotic arms, mounted on a small tracked wheel base. Full body product render, entire robot visible and centered, three-quarter front view, plain light grey seamless background, soft even studio lighting, clean simple shapes for a 3D game asset, no text, no logo, no watermark."
+      }
+    },
+    {
+      "id": "voice_welcome_ko",
+      "model_type": "qwen3_tts_voicedesign",
+      "settings": {
+        "seed": 2001,
+        "model_mode": "korean",
+        "prompt": "어서 오세요. 이십사 시간 무인 매장입니다. 필요한 물건이 있으시면 언제든 저를 불러 주세요.",
+        "alt_prompt": "A calm, polite young female voice of a store guide robot, slightly flat and synthetic, speaking Korean slowly and clearly with a customer-service tone.",
+        "duration_seconds": 15
+      }
+    },
+    {
+      "id": "sfx_fluorescent_hum",
+      "model_type": "stable_audio3_small_sfx",
+      "settings": {
+        "seed": 3001,
+        "duration_seconds": 8,
+        "prompt": "Fluorescent ceiling lights buzzing in an empty convenience store at night, steady electrical hum with an occasional flicker crackle, room tone."
+      }
+    },
+    {
+      "id": "sfx_robot_wheels",
+      "model_type": "stable_audio3_small_sfx",
+      "settings": {
+        "seed": 3002,
+        "duration_seconds": 6,
+        "prompt": "A small service robot rolling slowly across a tiled store floor, soft rubber wheels, faint servo motor whir, close perspective, quiet room."
+      }
+    },
+    {
+      "id": "robot_a_guide_3d",
+      "model_type": "trellis2_shape",
+      "image_refs_from": "robot_a_guide",
+      "settings": {
+        "seed": 42,
+        "prompt": "guide_robot_a",
+        "model_mode": 2,
+        "custom_settings": { "max_faces": 40000, "max_tokens": 49152 },
+        "temporal_upsampling": "trellis2_texture",
+        "temporal_postprocessing_parameters": {
+          "texture_resolution": 1024,
+          "texture_size": 2048,
+          "texture_max_faces": 0,
+          "texture_guidance": 1.0
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,208 @@
+:host {
+  display: block;
+  color: #e6f2e6;
+  font: 600 14px "Malgun Gothic", "Apple SD Gothic Neo", ui-sans-serif, system-ui, sans-serif;
+  user-select: none;
+}
+kbd {
+  margin-left: 4px;
+  padding: 1px 6px;
+  border: 1px solid rgb(255 255 255 / 35%);
+  border-radius: 4px;
+  font: 600 11px ui-monospace, monospace;
+}
+button {
+  color: #e6f2e6;
+  font: inherit;
+  background: rgb(10 20 16 / 80%);
+  border: 1px solid rgb(140 230 170 / 45%);
+  border-radius: 8px;
+  cursor: pointer;
+}
+button:hover { background: rgb(30 60 45 / 88%); }
+.primary { padding: 12px 34px; font-size: 17px; background: rgb(30 80 55 / 92%); }
+
+/* Which layers each phase shows (the host carries phase-* and monitor-up classes). */
+.intro, .hud, .office, .cctv, .power-out, .flash, .end { display: none; }
+:host(.phase-intro) .intro { display: grid; }
+:host(.phase-playing) .hud, :host(.phase-power-out) .hud { display: block; }
+:host(.phase-playing:not(.monitor-up)) .office, :host(.phase-power-out) .office { display: block; }
+:host(.phase-playing.monitor-up) .cctv { display: block; }
+:host(.phase-power-out) .power-out { display: block; }
+:host(.phase-jumpscare) .flash { display: block; }
+:host(.phase-gameover) .end, :host(.phase-cleared) .end { display: grid; }
+
+/* Start and end cards */
+.intro, .end {
+  position: absolute;
+  inset: 0;
+  place-items: center;
+  background: rgb(0 0 0 / 72%);
+}
+.card { display: grid; gap: 14px; justify-items: center; text-align: center; }
+.card h1 { margin: 0; font-size: 34px; letter-spacing: 0.04em; }
+.card p { margin: 0; color: #a9c4b1; font-weight: 500; }
+.keys { display: flex; gap: 18px; margin: 6px 0 10px; padding: 0; list-style: none; color: #cfe3d4; font-size: 13px; }
+:host(.phase-cleared) .card h1 { color: #9ef0b4; }
+:host(.phase-gameover) .card h1 { color: #ff6a5c; }
+
+/* Clock, power and messenger */
+.status {
+  position: absolute;
+  top: 16px;
+  left: 18px;
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  padding: 8px 12px;
+  background: rgb(0 0 0 / 55%);
+  border-radius: 8px;
+}
+.clock { font-size: 22px; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+.night { color: #9fbfa8; }
+.power {
+  position: absolute;
+  bottom: 22px;
+  left: 18px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 12px;
+  background: rgb(0 0 0 / 55%);
+  border-radius: 8px;
+}
+.power strong { min-width: 48px; font-size: 18px; font-variant-numeric: tabular-nums; }
+.usage { display: flex; gap: 3px; }
+.usage i { width: 9px; height: 16px; border-radius: 2px; background: rgb(255 255 255 / 12%); }
+.usage i.on { background: #6fdc8c; }
+.usage i.on.mid { background: #f0d35a; }
+.usage i.on.high { background: #ff6a5c; }
+/* The owner's phone call */
+.phone {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  display: none;
+  gap: 8px;
+  width: 380px;
+  padding: 12px 14px;
+  background: rgb(8 20 32 / 86%);
+  border: 1px solid rgb(120 190 255 / 45%);
+  border-radius: 10px;
+}
+:host(.call-ringing) .phone, :host(.call-talking) .phone { display: grid; }
+:host(.call-ringing) .phone { animation: ring 0.9s ease-in-out infinite; }
+@keyframes ring { 50% { border-color: rgb(255 220 120 / 90%); box-shadow: 0 0 18px rgb(255 220 120 / 35%); } }
+.phone-head { display: flex; gap: 8px; align-items: center; color: #8fc8ff; }
+.phone-icon { font-size: 18px; }
+.subtitle { display: none; margin: 0; font-size: 15px; font-weight: 500; line-height: 1.55; }
+.subtitle-hint { display: none; margin: 0; color: #f0d35a; font-size: 12px; }
+:host(.call-talking) .subtitle { display: block; }
+:host(.call-talking) .subtitle-hint:not(:empty) { display: block; }
+.phone button { justify-self: end; padding: 7px 14px; }
+
+/* Office */
+.hint {
+  position: absolute;
+  bottom: 74px;
+  width: 100%;
+  margin: 0;
+  text-align: center;
+  color: rgb(230 242 230 / 55%);
+  font-size: 12px;
+  font-weight: 500;
+}
+.monitor-button {
+  position: absolute;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  padding: 10px 22px;
+}
+.door-panel {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  gap: 8px;
+  transform: translateY(-50%);
+  padding: 10px;
+  background: rgb(0 0 0 / 50%);
+  border-radius: 8px;
+}
+.door-panel.left { left: 18px; }
+.door-panel.right { right: 18px; }
+.door-name { color: #9fbfa8; font-size: 12px; text-align: center; }
+.door-panel button { padding: 9px 14px; }
+.door-panel button.active { color: #10180f; background: #f0d35a; border-color: #f0d35a; }
+:host(.phase-power-out) .door-panel, :host(.phase-power-out) .monitor-button { opacity: 0.35; pointer-events: none; }
+
+/* CCTV */
+.scanlines, .static, .flash { position: absolute; inset: 0; pointer-events: none; }
+.scanlines { background: repeating-linear-gradient(to bottom, rgb(0 0 0 / 9%) 0 1px, transparent 1px 4px); }
+.static {
+  opacity: 0;
+  background:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 18%) 0 2px, rgb(0 0 0 / 30%) 2px 5px),
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 25%) 0 1px, rgb(40 40 40 / 60%) 1px 3px);
+}
+:host(.switching) .static { animation: static-flash 260ms steps(4) forwards; }
+@keyframes static-flash {
+  0% { opacity: 0.95; transform: translateY(0); }
+  50% { opacity: 0.7; transform: translateY(-6px); }
+  100% { opacity: 0; transform: translateY(3px); }
+}
+/* Below the clock, which stays at the top left while the CCTV is up. */
+.overlay { position: absolute; top: 66px; left: 18px; display: grid; gap: 4px; text-shadow: 0 1px 3px #000; }
+.rec { color: #ff4a4a; letter-spacing: 0.08em; animation: blink 1.2s steps(2) infinite; }
+@keyframes blink { 50% { opacity: 0.2; } }
+.cam-label { font-size: 20px; }
+.stamp { position: absolute; top: 18px; right: 18px; font: 600 16px ui-monospace, "D2Coding", monospace; text-shadow: 0 1px 3px #000; }
+:host(.monitor-up) .phone { top: 48px; }
+.map {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  width: 238px;
+  height: 306px;
+  background: rgb(0 0 0 / 58%);
+  border: 1px solid rgb(140 230 170 / 35%);
+  border-radius: 6px;
+}
+.room {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px solid rgb(140 230 170 / 45%);
+  color: rgb(160 220 180 / 70%);
+  font-size: 10px;
+  font-weight: 500;
+  padding: 2px 4px;
+}
+.room.office { border-color: rgb(255 210 120 / 70%); color: rgb(255 210 120 / 85%); }
+.cam {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  min-width: 28px;
+  padding: 3px 6px;
+  font: 700 12px ui-monospace, monospace;
+  background: rgb(20 40 30 / 92%);
+  border: 1px solid rgb(140 230 170 / 60%);
+  border-radius: 4px;
+}
+.cam.active { color: #10180f; background: #9ef0b4; }
+.cctv-lights { position: absolute; left: 18px; bottom: 74px; display: grid; gap: 6px; }
+.cctv-lights button { padding: 7px 12px; font-size: 13px; }
+.cctv-lights button.active { color: #10180f; background: #f0d35a; border-color: #f0d35a; }
+
+/* Power cut and jumpscare */
+.power-out {
+  position: absolute;
+  top: 40%;
+  width: 100%;
+  text-align: center;
+  color: #ff5a4a;
+  font-size: 28px;
+  letter-spacing: 0.3em;
+  animation: blink 1.6s steps(2) infinite;
+}
+.flash { background: radial-gradient(circle, transparent 35%, rgb(200 0 0 / 55%)); animation: flash 180ms steps(2) infinite; }
+@keyframes flash { 50% { opacity: 0.4; } }

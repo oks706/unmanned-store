@@ -1,0 +1,77 @@
+<section class="intro" data-ui-part="intro">
+  <div class="card">
+    <h1>무인 매장 야간 관리</h1>
+    <p>1일차 · 밤 12시부터 오전 6시까지</p>
+    <ul class="keys">
+      <li><kbd>Space</kbd> CCTV</li>
+      <li><kbd>1</kbd>~<kbd>6</kbd> 카메라</li>
+      <li><kbd>Q</kbd> <kbd>E</kbd> 셔터</li>
+      <li><kbd>A</kbd> <kbd>D</kbd> 문 앞 조명</li>
+      <li><kbd>C</kbd> 전화</li>
+    </ul>
+    <button type="button" class="primary" data-ui-part="start">근무 시작 <kbd>Enter</kbd></button>
+  </div>
+</section>
+
+<section class="hud">
+  <div class="status">
+    <span class="clock" data-ui-part="clock">AM 12:00</span>
+    <span class="night">1일차</span>
+  </div>
+  <div class="power">
+    <span>전력</span>
+    <strong data-ui-part="power">100%</strong>
+    <span class="usage" data-ui-part="usage"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+  </div>
+  <div class="phone" data-ui-part="phone">
+    <div class="phone-head">
+      <span class="phone-icon">☎</span>
+      <span data-ui-part="phone-status">사장님에게서 전화가 왔습니다</span>
+    </div>
+    <p class="subtitle" data-ui-part="subtitle"></p>
+    <p class="subtitle-hint" data-ui-part="subtitle-hint"></p>
+    <button type="button" data-ui-part="phone-button">전화 받기 <kbd>C</kbd></button>
+  </div>
+</section>
+
+<section class="office" data-ui-part="office">
+  <p class="hint">마우스를 화면 가장자리로 옮기면 좌우 문 쪽을 봅니다</p>
+  <div class="door-panel left">
+    <span class="door-name">왼쪽 문</span>
+    <button type="button" data-ui-part="shutter-left">셔터 <kbd>Q</kbd></button>
+    <button type="button" data-ui-part="light-left">조명 <kbd>A</kbd></button>
+  </div>
+  <div class="door-panel right">
+    <span class="door-name">오른쪽 문</span>
+    <button type="button" data-ui-part="shutter-right">셔터 <kbd>E</kbd></button>
+    <button type="button" data-ui-part="light-right">조명 <kbd>D</kbd></button>
+  </div>
+  <button type="button" class="monitor-button" data-ui-part="open-cctv">CCTV 보기 <kbd>Space</kbd></button>
+</section>
+
+<section class="cctv" data-ui-part="cctv">
+  <div class="scanlines"></div>
+  <div class="static" data-ui-part="static"></div>
+  <div class="overlay">
+    <span class="rec">● REC</span>
+    <span class="cam-label" data-ui-part="cam-label">CAM 1 · 입구</span>
+  </div>
+  <span class="stamp" data-ui-part="stamp">2026-12-01 00:00:00</span>
+  <nav class="map" data-ui-part="map" aria-label="CCTV 카메라 선택"></nav>
+  <div class="cctv-lights">
+    <button type="button" data-ui-part="cctv-light-left">왼쪽 문 조명 <kbd>A</kbd></button>
+    <button type="button" data-ui-part="cctv-light-right">오른쪽 문 조명 <kbd>D</kbd></button>
+  </div>
+  <button type="button" class="monitor-button" data-ui-part="close-cctv">모니터 내리기 <kbd>Space</kbd></button>
+</section>
+
+<div class="power-out">전력 차단</div>
+<div class="flash"></div>
+
+<section class="end" data-ui-part="end">
+  <div class="card">
+    <h1 data-ui-part="end-title">근무 실패</h1>
+    <p data-ui-part="end-detail"></p>
+    <button type="button" class="primary" data-ui-part="restart">다시 하기 <kbd>Enter</kbd></button>
+  </div>
+</section>

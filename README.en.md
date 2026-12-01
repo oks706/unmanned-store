@@ -1,0 +1,68 @@
+# Unmanned Store: Night Shift
+
+[한국어](README.md) | English
+
+A short horror game set in the back office of a 24-hour unmanned convenience store, where you work
+the night shift. At night the store's guide robots start moving strangely. Watch them on the CCTV,
+hold them off with the shutters and door lights, and survive until 6 AM. This demo has Night 1 only
+(about 7 minutes of real time). Voice and on-screen text are in Korean.
+
+**Play now: <https://oks706.github.io/unmanned-store/>** (Chrome or Edge on a PC recommended)
+
+## Controls
+
+| Key | Action |
+|:--|:--|
+| `Enter` | Start the shift / play again |
+| Mouse to the left or right edge | Look at the left or right door |
+| `Space` | Raise or lower the CCTV monitor |
+| `1`–`6` | Switch CCTV camera (with the monitor up) |
+| `Q` / `E` | Left / right shutter (with the monitor down) |
+| `A` / `D` | Left / right door light (also while watching the CCTV) |
+| `C` | Answer / hang up the phone |
+
+- When the shift starts, the store owner calls. Answer the phone to hear the rules.
+- Robots seen on the CCTV do not move. The monitor, shutters and lights all use power.
+- When something reaches a door, a "ding-dong" chime sounds. A robot says goodbye when it leaves.
+- Works best in a browser with WebGPU (recent Chrome or Edge). Play with sound on.
+
+## Open source
+
+This game is built with the open-source web game engine
+**[ForgeAX Engine](https://github.com/ForgeAX/forgeax-engine)** (Apache License 2.0). 3D rendering
+(WebGPU with a WebGL2 fallback), ECS game logic, audio, UI and the web build all use this engine.
+Engine version: `@forgeax/engine` 0.8.0-dev.1.
+
+The robot 3D models, voices and sound effects were generated on a local PC with open models
+(Z-Image, TRELLIS.2, Qwen3-TTS and Stable Audio 3, run with WanGP). The license of each model is in
+[CREDITS.md](CREDITS.md).
+
+## License
+
+The game's code and assets are **all rights reserved**. You are welcome to play it on the published
+page, but you may not copy, modify, redistribute or reuse them in other projects without permission.
+See [LICENSE](LICENSE). Third-party components such as the ForgeAX Engine keep their own licenses
+([THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)).
+
+## Development
+
+Requires Node.js 22.13 or later and pnpm.
+
+```bash
+pnpm install
+pnpm exec forgeax dev start          # dev server and game window
+pnpm test                            # unit tests: rules, routes, CCTV visibility, call subtitles
+pnpm exec forgeax project play scripts/playthrough.mjs --json   # browser playthrough test
+pnpm exec forgeax project build --out-dir release --base ./      # static web build
+```
+
+| Path | Contents |
+|:--|:--|
+| `assets/shared/` | Store floor plan, robot routes and states, CCTV visibility, night rules, the owner's call script and subtitles |
+| `assets/*.pack.ts` | Materials, geometry, scene, office (view and CCTV), night rules, sound, build settings (loading screen) |
+| `assets/ui/` | HUD, phone, CCTV screen, loading screen |
+| `assets/models/`, `assets/audio/` | Generated robot 3D models, voices and sound effects |
+| `tools/assetgen/` | Prompts and scripts used to generate the assets with local models (WanGP) |
+| `docs/` | Design, engine plan, models used and their licenses (in Korean) |
+
+Asset sources and licenses are in [CREDITS.md](CREDITS.md).
