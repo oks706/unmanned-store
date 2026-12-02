@@ -8,7 +8,9 @@ export const NIGHT_SECONDS = NIGHT_HOURS * SECONDS_PER_HOUR;
 /** Power drain in percent per second for each device in use (the office itself counts as one). */
 export const POWER_DRAIN_PER_DEVICE = 0.085;
 /** Seconds between the power failing and a robot coming in, picked between the two values. */
-export const POWER_OUT_GRACE: readonly [number, number] = [6, 14];
+export const POWER_OUT_GRACE: readonly [number, number] = [8, 14];
+/** Seconds into a power cut when that robot shows up in a dark doorway, its face screen glowing. */
+export const LURK_DELAY = 3.5;
 export const JUMPSCARE_SECONDS = 1.6;
 
 export interface DeviceUse {

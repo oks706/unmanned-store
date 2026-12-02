@@ -29,10 +29,13 @@ import {
   LAMPS,
   MONITOR_SCREEN_KEY,
   OFFICE_EYE,
+  ROBOT_GLOW,
   SHUTTER_OPEN_Y,
   SHUTTER_SIZE,
   SHUTTER_Z,
   SHUTTERS,
+  TUBE_LIT_INTENSITY,
+  type Lamp,
   type MaterialKey,
   type Vec3,
 } from './shared/layout.ts';
@@ -67,6 +70,21 @@ function mesh(key: string, mesh: string, pos: Vec3, scale: Vec3 = [1, 1, 1], ext
 
 const cube = (key: string, material: MaterialKey, pos: Vec3, size: Vec3, extra: Record<string, unknown> = {}) =>
   mesh(key, `cube-${material}`, pos, size, extra);
+
+const visible = (shown: boolean) => ({
+  Visibility: { state: shown ? VisibilityStateValue.inherited : VisibilityStateValue.hidden },
+});
+
+/** A lit and a dark tube in the same place: stage.pack.ts shows the one that matches the lamp. */
+function tubes(lamp: Lamp): Entry[] {
+  if (!lamp.tube) return [];
+  const lit = lamp.intensity >= TUBE_LIT_INTENSITY;
+  const at: Vec3 = [lamp.position[0], 2.975, lamp.position[2]];
+  return [
+    cube(`${lamp.key}/tube`, 'light-tube', at, lamp.tube, visible(lit)),
+    cube(`${lamp.key}/tube-off`, 'light-tube-off', at, lamp.tube, visible(!lit)),
+  ];
+}
 
 /** Shared look for every camera; CCTV cameras add a gain boost and lens damage. */
 function cameraData(fov: number, exposure: number) {
@@ -116,13 +134,14 @@ function storeScene(): SceneAsset {
   const entries: Entry[] = [
     // The monitor screen can be hidden when the power fails.
     ...BLOCKS.map((block) => cube(block.key, block.material, block.center, block.size,
-      block.key === MONITOR_SCREEN_KEY ? { Visibility: { state: VisibilityStateValue.inherited } } : {})),
+      block.key === MONITOR_SCREEN_KEY ? visible(true) : {})),
     // Shelves, goods, the cooler and clutter: one merged mesh per material, authored in world space.
     ...PROP_GROUPS.map((group) => mesh(`props/${group}`, `props-${group}`, [0, 0, 0])),
     ...Object.values(SHUTTERS).map((shutter) =>
       cube(shutter.key, 'shutter-metal', [shutter.x, SHUTTER_OPEN_Y, SHUTTER_Z], SHUTTER_SIZE)),
     ...Object.values(DOOR_LIGHTS).map((light) => pointLight(light.key, light.position, DOOR_LIGHT_COLOR, 0, 3.5)),
     pointLight(EMERGENCY_LIGHT.key, EMERGENCY_LIGHT.position, EMERGENCY_LIGHT.color, 0, 5),
+    pointLight(ROBOT_GLOW.key, [0, -5, 0], ROBOT_GLOW.color, 0, ROBOT_GLOW.range),
     ...LAMPS.flatMap((lamp): Entry[] => [
       [lamp.key, {
         components: {
@@ -131,10 +150,7 @@ function storeScene(): SceneAsset {
           PointLight: { color: lamp.color, intensity: lamp.intensity, range: lamp.range },
         },
       }],
-      ...(lamp.tube
-        ? [cube(`${lamp.key}/tube`, lamp.intensity >= 1 ? 'light-tube' : 'light-tube-off',
-          [lamp.position[0], 2.975, lamp.position[2]], lamp.tube)]
-        : []),
+      ...tubes(lamp),
     ]),
     ['skylight', {
       components: {

@@ -52,7 +52,19 @@ export interface NightState {
   readonly call: { readonly status: CallStatus; readonly elapsed: number };
   /** The robot that came in, during the jumpscare and game over. */
   readonly attacker?: RobotId;
+  /** How the shift went, shown on the end card. */
+  readonly stats: ShiftStats;
 }
+
+/** A type alias (not an interface) so it also fits the read projection's plain-object values. */
+export type ShiftStats = {
+  /** Times a robot gave up at a closed shutter and went back. */
+  readonly retreats: number;
+  /** Real seconds spent watching the CCTV. */
+  readonly cctvSeconds: number;
+  /** Times a shutter was brought down. */
+  readonly shutterCloses: number;
+};
 
 export interface StoreScene {
   readonly root: EntityHandle;
@@ -66,6 +78,8 @@ export type NightEvent =
   | { readonly kind: 'shutter'; readonly side: DoorSide; readonly closed: boolean }
   | { readonly kind: 'light'; readonly side: DoorSide; readonly on: boolean }
   | { readonly kind: 'power-out' }
+  /** In the power cut, a robot has come to stand in the dark doorway on `side`. */
+  | { readonly kind: 'lurk'; readonly robot: RobotId; readonly side: DoorSide }
   | { readonly kind: 'jumpscare'; readonly robot: RobotId }
   | { readonly kind: 'cleared' }
   | { readonly kind: 'call-ring' }
@@ -77,6 +91,10 @@ export interface RobotView {
   readonly phase: RobotPhase;
   /** The door its current route ends at. */
   readonly door: DoorSide;
+  /** Where it stands on the floor and the way it faces (0 faces +Z). */
+  readonly x: number;
+  readonly z: number;
+  readonly yaw: number;
 }
 
 /** What the night rules share with presentation plugins. */
@@ -91,8 +109,12 @@ export interface StoreNightService {
 /** What the security desk lets the night rules do. */
 export interface StoreDeskService {
   readonly view: () => DeskState;
-  /** Gives the player control of the monitor and cameras, or takes it away and lowers the monitor. */
-  readonly setControls: (enabled: boolean) => void;
+  /**
+   * Gives the player control of the monitor and cameras, or takes it away and lowers the monitor.
+   * `look` (default: same as `enabled`) lets the cursor still turn the view, as in the power cut;
+   * without it the view settles back to the desk.
+   */
+  readonly setControls: (enabled: boolean, look?: boolean) => void;
   /** Points the office view at a world point (jumpscare), or returns it to the cursor. */
   readonly focus: (target: Vec3 | undefined) => void;
   /** Shakes the office view for `seconds`. */

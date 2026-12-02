@@ -25,6 +25,8 @@ Engine 0.8.0-dev.1.ace3ac0f3602. 필요한 기능마다 엔진 기능과 진입�
 | 로딩 화면, 엔진 안내 문구 | `devkitAppOptions.startupUi`, `loadingLabels` (`@forgeax/engine/devkit/plugin-build`) | `forge.json#roots.build` → `assets/build.pack.ts`, 화면은 `assets/ui/startup-screen.ts` | 엔진 모듈보다 먼저 뜨므로 인라인 HTML, CSS, 스크립트만 쓴다. 기본 화면의 엔진 표시 대신 게임 제목을 보여 준다 |
 | 로봇 3D 모델 | glTF 임포트 (`forgeax-engine-assets`) | `assets/`에 GLB와 sidecar, GUID로 로드 | TRELLIS.2 결과는 면 수와 텍스처를 줄여서 넣는다 |
 | 점프스케어 | 로봇 엔티티를 관리실 카메라 앞으로 옮기고 카메라 흔들기 + 효과음 | 게임 오버 상태 진입 시 | |
+| 정전과 6시 연출 (조명이 하나씩 꺼지고 켜짐, 모니터 깜빡임, 문간 로봇의 얼굴 불빛) | `PointLight` 세기와 `Visibility`(켜진 형광등과 꺼진 형광등을 겹쳐 두고 하나만 보임)를 `world.set`으로 바꿈 | `stage.pack.ts`: 밤 규칙의 사건(`power-out`, `lurk`, `jumpscare`, `cleared`)을 받아 시간표대로 재생하는 연출 전용 플러그인. 규칙은 `night.pack.ts`에 그대로 | 연출 시간표는 게임 시간(`Time.delta`)으로 흐른다 |
+| 6시 화면, 근무 보고 | UiAsset CSS 애니메이션 + 밤 상태의 `stats` | `ui/hud.ui.css`의 `.dawn`, 끝 카드 지연 표시, `hud-controller.ts`의 보고 표 | |
 | 플레이 검증 | `forgeax project play` + `scripts/playthrough.mjs` (`api/play.md`) | 시간 진행, 상태 읽기, 스크린샷 | |
 | 배포 | `forgeax project build --out-dir release --base ./` | GitHub Pages에 `release/` 게시 | Pages는 COOP/COEP 헤더가 없어 공유 메모리 실행 모드는 꺼지고, 엔진이 다른 실행 모드로 대체. 올리기 전에 `project play --release --dist release --headers none`으로 헤더 없는 경우를 확인 |
 

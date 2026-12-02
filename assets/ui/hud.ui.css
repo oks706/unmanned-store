@@ -23,7 +23,7 @@ button:hover { background: rgb(30 60 45 / 88%); }
 .primary { padding: 12px 34px; font-size: 17px; background: rgb(30 80 55 / 92%); }
 
 /* Which layers each phase shows (the host carries phase-* and monitor-up classes). */
-.intro, .hud, .office, .cctv, .power-out, .flash, .end { display: none; }
+.intro, .hud, .office, .cctv, .power-out, .flash, .dawn, .end { display: none; }
 :host(.phase-intro) .intro { display: grid; }
 :host(.phase-playing) .hud, :host(.phase-power-out) .hud { display: block; }
 :host(.phase-playing:not(.monitor-up)) .office, :host(.phase-power-out) .office { display: block; }
@@ -31,6 +31,7 @@ button:hover { background: rgb(30 60 45 / 88%); }
 :host(.phase-power-out) .power-out { display: block; }
 :host(.phase-jumpscare) .flash { display: block; }
 :host(.phase-gameover) .end, :host(.phase-cleared) .end { display: grid; }
+:host(.phase-cleared) .dawn { display: grid; }
 
 /* Start and end cards */
 .intro, .end {
@@ -42,6 +43,10 @@ button:hover { background: rgb(30 60 45 / 88%); }
 .card { display: grid; gap: 14px; justify-items: center; text-align: center; }
 .card h1 { margin: 0; font-size: 34px; letter-spacing: 0.04em; }
 .card p { margin: 0; color: #a9c4b1; font-weight: 500; }
+.stats { display: grid; grid-template-columns: auto auto; gap: 6px 18px; margin: 4px 0 8px; font-size: 14px; }
+.stats:empty { display: none; }
+.stats dt { color: #8fae98; font-weight: 500; text-align: right; }
+.stats dd { margin: 0; color: #e6f2e6; text-align: left; font-variant-numeric: tabular-nums; }
 .keys { display: flex; gap: 18px; margin: 6px 0 10px; padding: 0; list-style: none; color: #cfe3d4; font-size: 13px; }
 :host(.phase-cleared) .card h1 { color: #9ef0b4; }
 :host(.phase-gameover) .card h1 { color: #ff6a5c; }
@@ -193,7 +198,7 @@ button:hover { background: rgb(30 60 45 / 88%); }
 .cctv-lights button { padding: 7px 12px; font-size: 13px; }
 .cctv-lights button.active { color: #10180f; background: #f0d35a; border-color: #f0d35a; }
 
-/* Power cut and jumpscare */
+/* Power cut and jumpscare: the warning blinks, then leaves the dark doorways to the player. */
 .power-out {
   position: absolute;
   top: 40%;
@@ -202,7 +207,33 @@ button:hover { background: rgb(30 60 45 / 88%); }
   color: #ff5a4a;
   font-size: 28px;
   letter-spacing: 0.3em;
-  animation: blink 1.6s steps(2) infinite;
+  animation: power-cut 3.2s linear forwards;
 }
+@keyframes power-cut {
+  0%, 24%, 50%, 74% { opacity: 1; }
+  12%, 37%, 62% { opacity: 0.15; }
+  100% { opacity: 0; }
+}
+
+/* 6 AM: the hour fills the screen with the chime, then the shift report comes up. */
+.dawn {
+  position: absolute;
+  inset: 0;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  pointer-events: none;
+  animation: dawn 4.6s ease-out forwards;
+}
+.dawn strong { font-size: 72px; letter-spacing: 0.08em; color: #fff6dc; text-shadow: 0 0 24px rgb(255 220 150 / 55%); }
+.dawn span { font-size: 20px; letter-spacing: 0.4em; color: #d8e8d0; }
+@keyframes dawn {
+  0% { opacity: 0; transform: scale(0.96); }
+  12% { opacity: 1; transform: scale(1); }
+  78% { opacity: 1; }
+  100% { opacity: 0; }
+}
+:host(.phase-cleared) .end { background: rgb(0 0 0 / 38%); animation: end-card 0.8s ease-out 4.2s both; }
+@keyframes end-card { from { opacity: 0; } to { opacity: 1; } }
 .flash { background: radial-gradient(circle, transparent 35%, rgb(200 0 0 / 55%)); animation: flash 180ms steps(2) infinite; }
 @keyframes flash { 50% { opacity: 0.4; } }

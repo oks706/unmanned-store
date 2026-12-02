@@ -10,6 +10,7 @@ import {
   PACKAGE_IDS,
   SCENE_SOURCE_KEY,
   SOUND_PLUGIN_KEY,
+  STAGE_PLUGIN_KEY,
   WORLD_PLUGIN_KEY,
 } from './shared/ids.ts';
 import type {} from './shared/protocol.ts';
@@ -68,6 +69,7 @@ export default definePack({
         children: [
           { $asset: guidText(assetGuid(PACKAGE_IDS.desk, DESK_PLUGIN_KEY)) },
           { $asset: guidText(assetGuid(PACKAGE_IDS.night, NIGHT_PLUGIN_KEY)) },
+          { $asset: guidText(assetGuid(PACKAGE_IDS.stage, STAGE_PLUGIN_KEY)) },
           { $asset: guidText(assetGuid(PACKAGE_IDS.sound, SOUND_PLUGIN_KEY)) },
         ],
       },

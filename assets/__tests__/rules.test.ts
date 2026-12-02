@@ -3,9 +3,9 @@ import { BLOCKS } from '../shared/layout.ts';
 import { PROP_FOOTPRINTS } from '../shared/props.ts';
 import { createRobot, LEFT_DOOR, RIGHT_DOOR, ROBOTS, stepRobot, type RobotEnv, type RobotId } from '../shared/robots.ts';
 import { CALL_LINES, CALL_SECONDS, callLineAt } from '../shared/call.ts';
-import { cctvStamp, clockLabel, powerUsage } from '../shared/rules.ts';
+import { cctvStamp, clockLabel, LURK_DELAY, POWER_OUT_GRACE, powerUsage } from '../shared/rules.ts';
 import { blockRect, cameraSees, segmentHitsRect } from '../shared/visibility.ts';
-import { CCTV_CAMERAS } from '../shared/layout.ts';
+import { CCTV_CAMERAS, LAMPS, MORNING_INTENSITY, TUBE_LIT_INTENSITY } from '../shared/layout.ts';
 
 const robotDef = (id: RobotId) => ROBOTS.find((def) => def.id === id)!;
 const env = (overrides: Partial<RobotEnv> = {}): RobotEnv => ({
@@ -130,6 +130,16 @@ describe('night rules', () => {
     expect(clockLabel(105)).toBe('AM 1:30');
     expect(clockLabel(420)).toBe('AM 6:00');
     expect(cctvStamp(70)).toBe('2026-12-01 01:00:00');
+  });
+  it('shows the power-cut robot in its doorway well before it comes in', () => {
+    expect(POWER_OUT_GRACE[0] - LURK_DELAY).toBeGreaterThanOrEqual(3);
+    expect(POWER_OUT_GRACE[1]).toBeGreaterThanOrEqual(POWER_OUT_GRACE[0]);
+  });
+  it('turns every store lamp on at 6 AM, the dead ones too', () => {
+    const store = LAMPS.filter((lamp) => lamp.key.startsWith('lamp/store-'));
+    expect(store.length).toBe(6);
+    for (const lamp of store) expect(MORNING_INTENSITY[lamp.key], lamp.key).toBeGreaterThanOrEqual(TUBE_LIT_INTENSITY);
+    expect(store.some((lamp) => lamp.intensity < TUBE_LIT_INTENSITY)).toBe(true);
   });
   it('counts every device in use', () => {
     expect(powerUsage({ monitorUp: false, shutters: { left: false, right: false }, lights: { left: false, right: false } })).toBe(1);

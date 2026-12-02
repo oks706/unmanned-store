@@ -128,4 +128,71 @@ export default async function playthrough(play) {
     await play.wait(500);
     await play.screenshot('restarted');
   });
+
+  // The rest fast-forwards a power cut and a whole night with advance(), so it runs on the
+  // development host only; in the release run these steps return at once.
+  await play.step('power cut: the lights die and a robot waits in a dark doorway', async () => {
+    if (play.release) return;
+    // Every device on (shutters need the monitor down): the battery drains in about 200 s.
+    for (const key of ['KeyQ', 'KeyE', 'KeyA', 'KeyD', 'Space']) await play.keyboard.press(key);
+    await play.waitFor((current) => current.usage === 6, NIGHT);
+    let state = await night();
+    // Fine steps at the end, so the cut does not happen early inside a long fast-forward.
+    for (let round = 0; round < 200 && state.phase === 'playing'; round += 1) state = await pass(state.power > 3 ? 5 : 0.25);
+    if (state.phase !== 'power-out') throw new Error(`no power cut, phase ${state.phase}`);
+    await play.wait(400);
+    await play.screenshot('power-cut-dying');
+    await play.wait(2600);
+    await play.screenshot('power-cut-dark');
+    state = await play.waitFor((current) => current.lurker !== null || current.phase !== 'power-out', NIGHT);
+    if (state.phase !== 'power-out') throw new Error(`the robot came in before it was seen: ${state.phase}`);
+    // Look toward its door: in the dark only its face screen glows.
+    const left = state.robots.find((robot) => robot.id === state.lurker).x < 0;
+    await play.mouse.move([left ? 0.02 : 0.98, 0.5]);
+    await play.waitFor((desk) => (left ? desk.yaw < -0.9 : desk.yaw > 0.9), DESK);
+    await play.wait(400);
+    await play.screenshot('power-cut-lurker');
+    state = await play.waitFor((current) => current.phase === 'jumpscare' || current.phase === 'gameover', NIGHT);
+    if (state.phase === 'jumpscare') {
+      await play.wait(300);
+      await play.screenshot('power-cut-jumpscare');
+    }
+    await play.waitFor((current) => current.phase === 'gameover', NIGHT);
+    await play.wait(400);
+    await play.screenshot('power-cut-gameover');
+    await play.mouse.move([0.5, 0.5]);
+  }, {
+    // Run alone (--from): start a shift from the title screen.
+    setup: async (context) => {
+      await context.waitFor((current) => current.phase === 'intro', NIGHT);
+      await context.keyboard.press('Enter');
+      await context.waitFor((current) => current.phase === 'playing', NIGHT);
+    },
+  });
+
+  await play.step('hold out until 6 AM', async () => {
+    if (play.release) return;
+    await play.keyboard.press('Enter');
+    let state = await play.waitFor((current) => current.phase === 'playing' && current.clock < 5, NIGHT);
+    // Bring a shutter down while a robot waits at that door, and up again once it has gone.
+    const side = (robot) => (robot.x < 0 ? 'left' : 'right');
+    for (let round = 0; round < 400 && state.phase === 'playing'; round += 1) {
+      for (const door of ['left', 'right']) {
+        const threat = state.robots.some((robot) => robot.phase === 'at-door' && side(robot) === door);
+        if (threat !== state.shutters[door]) await play.keyboard.press(door === 'left' ? 'KeyQ' : 'KeyE');
+      }
+      state = await pass(1.5);
+    }
+    if (state.phase !== 'cleared') throw new Error(`the shift did not end at 6 AM: ${state.phase} at ${state.clock}s`);
+    if (state.stats.retreats < 1) throw new Error('no robot was sent back during the night');
+    await play.wait(700);
+    await play.screenshot('six-am');
+    await play.wait(2200);
+    await play.screenshot('six-am-lights-on');
+    await play.wait(2600);
+    await play.screenshot('shift-report');
+  }, {
+    // Run alone (--from): the step's Enter starts the shift from the title screen as well.
+    setup: (context) => context.waitFor((current) => current.phase === 'intro', NIGHT),
+  });
 }

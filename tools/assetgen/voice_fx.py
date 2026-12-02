@@ -5,6 +5,8 @@ Levels:
   phone    telephone line (the store owner's call)
   mech1    robotised blend, PA speaker band, light bit crush, short room echo (midnight to 3 AM)
   mech2    sagging pitch, fully robotised, warble and flicker, heavy crush, long echo (after 3 AM)
+  dying    a robot on its last power in the dark: slowed and pitched far down, wobbling, crushed,
+           a long echo and a fade (the power cut)
 
 Needs ffmpeg and ffprobe on PATH. Any Python 3.10+ works.
 Usage:
@@ -48,6 +50,13 @@ def graph(level: str, rate: int) -> str:
         return (f"[0:a]{TRIM},asetrate={int(rate * 0.9)},aresample={rate},{ROBOTIZE.format(win=768)},"
                 f"vibrato=f=5:d=0.4,tremolo=f=11:d=0.4,acrusher=bits=6:mode=log:aa=1:samples=2:mix=0.65,"
                 f"highpass=f=300,lowpass=f=3300,aecho=0.8:0.7:70|140:0.3|0.18,{LOUDNESS}[out]")
+    if level == "dying":
+        # Slower and lower like a battery running flat, half robotised so the words still come through.
+        return (f"[0:a]{TRIM},asetrate={int(rate * 0.84)},aresample={rate},atempo=0.72,asplit=2[dry][wet];"
+                f"[wet]{ROBOTIZE.format(win=768)}[robot];[dry][robot]amix=inputs=2:weights='0.6 1':normalize=0,"
+                f"vibrato=f=2.5:d=0.3,tremolo=f=5:d=0.35,acrusher=bits=8:mode=log:aa=1:mix=0.35,"
+                f"highpass=f=160,lowpass=f=3200,apad=pad_dur=1.5,aecho=0.8:0.7:120|260:0.35|0.2,"
+                f"{LOUDNESS},afade=t=out:st=2.2:d=1.2[out]")
     raise ValueError(f"unknown level {level}")
 
 

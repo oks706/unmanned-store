@@ -53,6 +53,7 @@ export const desk: Plugin = {
     const cctvCameras = CCTV_CAMERAS.map((camera) => resolveStoreEntity(world, ctx.storeScene, camera.key));
     const commands: DeskCommand[] = [];
     let controls = true;
+    let lookAround = true;
     let monitorUp = false;
     let cameraIndex = 0;
     let yaw = 0;
@@ -68,9 +69,11 @@ export const desk: Plugin = {
 
     const service: StoreDeskService = {
       view: () => ({ monitorUp, cameraIndex }),
-      setControls: (enabled) => {
+      setControls: (enabled, look = enabled) => {
         controls = enabled;
+        lookAround = look;
         if (!enabled) monitorUp = false;
+        if (!look) targetYaw = 0;
       },
       focus: (target) => {
         focusTarget = target;
@@ -134,7 +137,7 @@ export const desk: Plugin = {
           }
 
           // Office view: follow the cursor, or stare at a focus point during a jumpscare.
-          if (!monitorUp && controls && focusTarget === undefined) {
+          if (!monitorUp && lookAround && focusTarget === undefined) {
             const cursor = input.mouse.position;
             const size = host.drawingBufferSize?.();
             if (cursor && size && size.width > 0) targetYaw = lookTarget((cursor.x / size.width) * 2 - 1);

@@ -3,19 +3,13 @@ import { INPUT_SNAPSHOT_RESOURCE_KEY } from '@forgeax/engine/input';
 import { quat, rng } from '@forgeax/engine/math';
 import { definePack } from '@forgeax/engine/pack/source';
 import type { Plugin } from '@forgeax/engine/plugin';
-import { PointLight, Visibility, VisibilityStateValue } from '@forgeax/engine/render';
+import { PointLight } from '@forgeax/engine/render';
 import { PropagateTransforms, Transform } from '@forgeax/engine/scene';
 import { ok } from '@forgeax/engine/types';
 import { NIGHT_PLUGIN_KEY, PACKAGE_IDS } from './shared/ids.ts';
 import {
   DOOR_LIGHT_INTENSITY,
   DOOR_LIGHTS,
-  DYING_LAMP_KEY,
-  EMERGENCY_LIGHT,
-  EMERGENCY_LIGHT_INTENSITY,
-  LAMPS,
-  MONITOR_SCREEN_KEY,
-  OFFICE_LAMP_KEYS,
   SHUTTER_CLOSED_Y,
   SHUTTER_OPEN_Y,
   SHUTTER_Z,
@@ -30,12 +24,24 @@ import {
   type NightEvent,
   type NightPhase,
   type NightState,
+  type ShiftStats,
   type StoreNightService,
 } from './shared/protocol.ts';
 import { CALL_AUTO_ANSWER, CALL_RING_DELAY, CALL_SECONDS } from './shared/call.ts';
-import { createRobot, ROBOTS, stepRobot, type DoorSide, type RobotEnv, type RobotState } from './shared/robots.ts';
+import {
+  createRobot,
+  doorFacing,
+  LEFT_DOOR,
+  RIGHT_DOOR,
+  ROBOTS,
+  stepRobot,
+  type DoorSide,
+  type RobotEnv,
+  type RobotState,
+} from './shared/robots.ts';
 import {
   JUMPSCARE_SECONDS,
+  LURK_DELAY,
   NIGHT_SECONDS,
   POWER_DRAIN_PER_DEVICE,
   POWER_OUT_GRACE,
@@ -69,9 +75,10 @@ function yawQuat(yaw: number): [number, number, number, number] {
   return [value[0] ?? 0, value[1] ?? 0, value[2] ?? 0, value[3] ?? 1];
 }
 
-const lampIntensity = (key: string) => LAMPS.find((lamp) => lamp.key === key)?.intensity ?? 0;
-
-/** Night rules: clock, power, shutters, door lights, robots, power cut, jumpscare and the shift result. */
+/**
+ * Night rules: clock, power, shutters, door lights, robots, power cut, jumpscare and the shift result.
+ * The lights and glow that stage those moments belong to stage.pack.ts.
+ */
 export const night: Plugin = {
   name: 'store/night',
   provide: 'storeNight',
@@ -85,11 +92,6 @@ export const night: Plugin = {
     const robotEntity = new Map(ROBOTS.map((def) => [def.id, entity(`robot/${def.id}`)] as const));
     const shutterEntity = { left: entity(SHUTTERS.left.key), right: entity(SHUTTERS.right.key) };
     const doorLightEntity = { left: entity(DOOR_LIGHTS.left.key), right: entity(DOOR_LIGHTS.right.key) };
-    const emergencyLight = entity(EMERGENCY_LIGHT.key);
-    const officeLamps = OFFICE_LAMP_KEYS.map((key) => ({ entity: entity(key), intensity: lampIntensity(key) }));
-    const dyingLamp = entity(DYING_LAMP_KEY);
-    const dyingIntensity = lampIntensity(DYING_LAMP_KEY);
-    const monitorScreen = entity(MONITOR_SCREEN_KEY);
     const random = rng.create(Date.now() % 2147483647);
 
     let phase: NightPhase = 'intro';
@@ -103,8 +105,12 @@ export const night: Plugin = {
     let robots: RobotState[] = [];
     const placed = new Map<string, string>();
     let phaseTimer = 0;
+    let phaseTime = 0;
     let attacker: RobotState | undefined;
-    let flickerIn = 0;
+    /** In a power cut, the robot that comes to the dark doorway, and whether it stands there yet. */
+    let lurker: RobotState | undefined;
+    let lurking = false;
+    let stats = { retreats: 0, cctvSeconds: 0, shutterCloses: 0 };
     let published = '';
     let lastHour = 0;
     // The owner's call: waiting -> ringing -> talking -> ended, timed in seconds per status.
@@ -129,7 +135,9 @@ export const night: Plugin = {
     const service: StoreNightService = {
       phase: () => phase,
       hours: () => clock / SECONDS_PER_HOUR,
-      robots: () => robots.map((robot) => ({ id: robot.def.id, phase: robot.phase, door: robot.def.doors[robot.route]! })),
+      robots: () => robots.map((robot) => ({
+        id: robot.def.id, phase: robot.phase, door: robot.def.doors[robot.route]!, x: robot.x, z: robot.z, yaw: robot.yaw,
+      })),
       shutterClosed: (side) => shutters[side],
       onEvent: (listener) => {
         listeners.add(listener);
@@ -139,20 +147,13 @@ export const night: Plugin = {
 
     const setIntensity = (target: EntityHandle, intensity: number) =>
       world.set(target, PointLight, { intensity }).unwrap();
+    const shiftStats = (): ShiftStats => ({ ...stats, cctvSeconds: Math.round(stats.cctvSeconds) });
 
     const placeRobot = (robot: RobotState) => {
       const key = `${robot.x.toFixed(3)},${robot.z.toFixed(3)},${robot.yaw.toFixed(3)}`;
       if (placed.get(robot.def.id) === key) return;
       placed.set(robot.def.id, key);
       world.set(robotEntity.get(robot.def.id)!, Transform, { pos: [robot.x, 0, robot.z], quat: yawQuat(robot.yaw) }).unwrap();
-    };
-
-    const setOfficePower = (on: boolean) => {
-      for (const lamp of officeLamps) setIntensity(lamp.entity, on ? lamp.intensity : 0);
-      setIntensity(emergencyLight, on ? 0 : EMERGENCY_LIGHT_INTENSITY);
-      world.set(monitorScreen, Visibility, {
-        state: on ? VisibilityStateValue.inherited : VisibilityStateValue.hidden,
-      }).unwrap();
     };
 
     /** Back to the start of the shift: robots home, full power, shutters up. */
@@ -162,13 +163,15 @@ export const night: Plugin = {
       power = 100;
       usage = 1;
       attacker = undefined;
+      lurker = undefined;
+      lurking = false;
+      stats = { retreats: 0, cctvSeconds: 0, shutterCloses: 0 };
       for (const side of SIDES) {
         shutters[side] = false;
         lights[side] = false;
       }
       robots = ROBOTS.map(createRobot);
       robots.forEach(placeRobot);
-      setOfficePower(true);
       desk.focus(undefined);
       desk.shake(0, 0);
       desk.setControls(next === 'playing');
@@ -182,7 +185,11 @@ export const night: Plugin = {
     const powerOut = () => {
       phase = 'power-out';
       power = 0;
+      phaseTime = 0;
       phaseTimer = POWER_OUT_GRACE[0] + (POWER_OUT_GRACE[1] - POWER_OUT_GRACE[0]) * random.next();
+      // One that already stands at a door comes in from there; otherwise the first one awake.
+      lurker = robots.find((robot) => robot.phase === 'at-door') ?? robots.find((robot) => robot.phase !== 'asleep') ?? robots[0]!;
+      lurking = false;
       dropCall();
       emit({ kind: 'power-out' });
       for (const side of SIDES) {
@@ -190,8 +197,21 @@ export const night: Plugin = {
         shutters[side] = false;
         lights[side] = false;
       }
-      setOfficePower(false);
-      desk.setControls(false);
+      // Everything is dead, but the player can still turn to look at the doors.
+      desk.setControls(false, true);
+    };
+
+    /** The power-cut robot steps into its dark doorway and waits there to come in. */
+    const lurk = (robot: RobotState) => {
+      const side = robot.def.doors[robot.route]!;
+      const door = side === 'left' ? LEFT_DOOR : RIGHT_DOOR;
+      robot.phase = 'at-door';
+      robot.x = door.x;
+      robot.z = door.z;
+      robot.yaw = doorFacing(side);
+      placeRobot(robot);
+      lurking = true;
+      emit({ kind: 'lurk', robot: robot.def.id, side });
     };
 
     const attack = (robot: RobotState) => {
@@ -213,8 +233,14 @@ export const night: Plugin = {
     const finishShift = () => {
       phase = 'cleared';
       clock = NIGHT_SECONDS;
+      // Morning: the robots are back at their posts, powered down, and the shift is over.
+      lurker = undefined;
+      lurking = false;
+      robots = ROBOTS.map(createRobot);
+      robots.forEach(placeRobot);
+      for (const side of SIDES) lights[side] = false;
       desk.setControls(false);
-      setOfficePower(true);
+      desk.focus(undefined);
       dropCall();
       emit({ kind: 'cleared' });
     };
@@ -275,6 +301,7 @@ export const night: Plugin = {
               case 'toggle-shutter':
                 if (devicesFree()) {
                   shutters[command.side] = !shutters[command.side];
+                  if (shutters[command.side]) stats.shutterCloses += 1;
                   emit({ kind: 'shutter', side: command.side, closed: shutters[command.side] });
                 }
                 break;
@@ -308,21 +335,27 @@ export const night: Plugin = {
           if (phase === 'playing') {
             usage = powerUsage({ monitorUp: desk.view().monitorUp, shutters, lights });
             power = Math.max(0, power - usage * POWER_DRAIN_PER_DEVICE * dt);
+            if (desk.view().monitorUp) stats.cctvSeconds += dt;
             if (power <= 0) powerOut();
           }
           if (phase === 'playing') {
             for (const robot of robots) {
               const events = stepRobot(robot, dt, env);
               placeRobot(robot);
-              for (const event of events) emit({ kind: 'robot', robot: robot.def.id, event });
+              for (const event of events) {
+                if (event.kind === 'retreated') stats.retreats += 1;
+                emit({ kind: 'robot', robot: robot.def.id, event });
+              }
               if (events.some((event) => event.kind === 'attack')) {
                 attack(robot);
                 break;
               }
             }
-          } else if (phase === 'power-out') {
+          } else if (phase === 'power-out' && lurker) {
+            phaseTime += dt;
             phaseTimer -= dt;
-            if (phaseTimer <= 0) attack(robots.find((robot) => robot.phase !== 'asleep') ?? robots[0]!);
+            if (!lurking && phaseTime >= LURK_DELAY) lurk(lurker);
+            if (phaseTimer <= 0) attack(lurker);
           } else if (phase === 'jumpscare') {
             phaseTimer -= dt;
             if (phaseTimer <= 0) {
@@ -347,14 +380,6 @@ export const night: Plugin = {
             }
           }
 
-          // The dying store light stutters at random.
-          flickerIn -= dt;
-          if (flickerIn <= 0) {
-            const lit = random.next() < 0.35;
-            setIntensity(dyingLamp, lit ? dyingIntensity * (1 + 2.5 * random.next()) : 0);
-            flickerIn = lit ? 0.04 + 0.12 * random.next() : 0.1 + 1.2 * random.next();
-          }
-
           // Subtitles follow the call, so it republishes every half second while talking.
           const callTick = callStatus === 'talking' ? Math.floor(callTime * 2) : 0;
           const key = [phase, Math.floor(clock), Math.floor(power), usage, shutters.left, shutters.right,
@@ -370,6 +395,7 @@ export const night: Plugin = {
               lights: { ...lights },
               call: { status: callStatus, elapsed: callTime },
               ...(attacker ? { attacker: attacker.def.id } : {}),
+              stats: shiftStats(),
             };
             host.port?.postMessage({ channel: NIGHT_STATE_CHANNEL, state });
           }
@@ -391,6 +417,8 @@ export const night: Plugin = {
           lights: { ...lights },
           call: { status: callStatus, elapsed: Math.round(callTime * 10) / 10 },
           attacker: attacker?.def.id ?? null,
+          lurker: lurking ? lurker?.def.id ?? null : null,
+          stats: shiftStats(),
           robots: robots.map((robot) => ({
             id: robot.def.id,
             phase: robot.phase,

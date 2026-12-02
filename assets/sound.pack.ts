@@ -12,6 +12,10 @@ import { SOUND_GUIDS, SOUND_NAMES, type SoundName } from './shared/sounds.ts';
 /** 0 plays straight to the bus; higher values place the sound at its entity (panning and distance). */
 const NEAR_SPATIAL = 0.7;
 const VOICE_SPATIAL = 0.5;
+/** The robot in a dark doorway keeps greeting, from its side, until it comes in. */
+const LURK_VOICE_EVERY = 3.6;
+/** Seconds after the 6 AM chime when the store announces it is open. */
+const MORNING_ANNOUNCE_DELAY = 1.8;
 
 /** Presentation only: plays the store's sounds for what the desk and the night rules report. */
 export const sound: Plugin.Object<{ readonly clips: Readonly<Record<SoundName, string>> }> = {
@@ -48,6 +52,9 @@ export const sound: Plugin.Object<{ readonly clips: Readonly<Record<SoundName, s
       const callVoice = world.spawn().unwrap();
       const motorsOn = new Set<RobotId>();
       const nextBang = new Map<RobotId, number>();
+      let lurkVoice: { robot: RobotId; due: number } | undefined;
+      let morningDue: number | undefined;
+      const clock = () => world.getResource(Time).elapsed;
       yield () => {
         for (const voice of [...pool, pa, ambience, phone, callVoice, ...robotRoot.values(), ...robotModel.values(),
           ...Object.values(doorVoice), ...Object.values(shutter)]) audio.stop(voice);
@@ -69,6 +76,8 @@ export const sound: Plugin.Object<{ readonly clips: Readonly<Record<SoundName, s
       const onEvent = (event: NightEvent) => {
         switch (event.kind) {
           case 'shift-start':
+            lurkVoice = undefined;
+            morningDue = undefined;
             announce('welcome-natural');
             play(ambience, 'store-hum', 0.6, 0, true, 'music');
             break;
@@ -117,18 +126,27 @@ export const sound: Plugin.Object<{ readonly clips: Readonly<Record<SoundName, s
             break;
           case 'power-out':
             audio.stop(ambience);
+            audio.stop(pa);
             stopMotors();
             flat('power-down', 1);
             break;
+          case 'lurk':
+            play(robotModel.get(event.robot)!, 'hello-dying', 1, NEAR_SPATIAL);
+            lurkVoice = { robot: event.robot, due: clock() + LURK_VOICE_EVERY };
+            break;
           case 'jumpscare':
+            lurkVoice = undefined;
             audio.stop(ambience);
             stopMotors();
             flat('jumpscare', 1);
             break;
           case 'cleared':
+            lurkVoice = undefined;
             audio.stop(ambience);
+            audio.stop(pa);
             stopMotors();
             flat('six-am', 0.9);
+            morningDue = clock() + MORNING_ANNOUNCE_DELAY;
             break;
         }
       };
@@ -147,7 +165,15 @@ export const sound: Plugin.Object<{ readonly clips: Readonly<Record<SoundName, s
           cameraIndex = view.cameraIndex;
           // Each moving robot hums from where it is; one held at a closed shutter bangs on it.
           const playing = night.phase() === 'playing';
-          const now = world.getResource(Time).elapsed;
+          const now = clock();
+          if (lurkVoice && night.phase() === 'power-out' && now >= lurkVoice.due) {
+            play(robotModel.get(lurkVoice.robot)!, 'hello-dying', 1, NEAR_SPATIAL);
+            lurkVoice.due = now + LURK_VOICE_EVERY;
+          }
+          if (morningDue !== undefined && now >= morningDue) {
+            morningDue = undefined;
+            if (night.phase() === 'cleared') announce('morning-natural');
+          }
           for (const robot of night.robots()) {
             if (playing && robot.phase === 'at-door' && night.shutterClosed(robot.door)) {
               const due = nextBang.get(robot.id);

@@ -13,6 +13,7 @@ export const PACKAGE_IDS = Object.freeze({
   sound: definePackageId('01a23200-8000-7000-8000-000000000000'),
   build: definePackageId('01a23200-9000-7000-8000-000000000000'),
   ui: definePackageId('01a23200-7000-7000-8000-000000000000'),
+  stage: definePackageId('01a23200-a000-7000-8000-000000000000'),
 });
 
 export function assetGuid(packageId: PackageId, sourceKey: string): AssetGuidValue {
@@ -34,5 +35,6 @@ export const WORLD_PLUGIN_KEY = 'plugin/world';
 export const DESK_PLUGIN_KEY = 'plugin/desk';
 export const NIGHT_PLUGIN_KEY = 'plugin/night';
 export const SOUND_PLUGIN_KEY = 'plugin/sound';
+export const STAGE_PLUGIN_KEY = 'plugin/stage';
 export const UI_PLUGIN_KEY = 'plugin/host';
 export const BUILD_PLUGIN_KEY = 'plugin/build';

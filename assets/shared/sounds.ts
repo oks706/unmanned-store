@@ -8,6 +8,9 @@ export const SOUND_GUIDS = {
   'hello-mech2': '01a231d8-bdce-7ff7-ba22-d9597ba5fd74',
   'goodbye-mech1': '01a2320f-32ff-7829-9594-97fb2e8f2348',
   'goodbye-mech2': '01a2320f-49aa-738e-9d88-6e3e52bea318',
+  // A robot on its last power, from the dark doorway in a power cut; the 6 AM opening announcement.
+  'hello-dying': '01a234dc-d95d-706c-9d18-856ece9c68b3',
+  'morning-natural': '01a234e1-93ad-750d-87ef-671e660e6333',
   // The store owner's phone call (telephone-line filtered).
   'owner-call': '01a2320f-1c12-7cdd-bf02-0d9932eb3aea',
   // Effects and loops (assets/audio/sfx).

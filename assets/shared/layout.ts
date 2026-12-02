@@ -125,6 +125,8 @@ export const LAMPS: readonly Lamp[] = [
   // is only a dim shape until the player switches on that door's light.
   { key: 'lamp/corridor', position: [-4.6, 2.75, 0.8], color: [1.0, 0.85, 0.6], intensity: 0.7, range: 3.3, tube: [0.8, 0.05, 0.2] },
   { key: 'lamp/warehouse', position: [6.4, 2.75, 1.4], color: [0.9, 0.9, 1.0], intensity: 0.8, range: 3.8, tube: [0.8, 0.05, 0.2] },
+  // The office ceiling light stays off through the night to save power; it comes on at 6 AM.
+  { key: 'lamp/office', position: [0, 2.8, 3.2], color: [1.0, 0.95, 0.88], intensity: 0, range: 6, tube: [1.2, 0.05, 0.25] },
   { key: 'lamp/desk', position: [0.4, 1.1, 2.7], color: [1.0, 0.78, 0.5], intensity: 0.8, range: 2.0 },
   { key: 'lamp/monitor', position: [0, 0.95, 3.4], color: [0.4, 0.8, 0.7], intensity: 0.35, range: 2.2 },
   { key: 'lamp/exit-sign', position: [-4.5, 2.4, -0.4], color: [0.2, 1.0, 0.4], intensity: 0.6, range: 3 },
@@ -186,7 +188,16 @@ export const DOOR_LIGHT_INTENSITY = 2.5;
 export const DOOR_LIGHT_COLOR: Vec3 = [1.0, 0.92, 0.75];
 export const EMERGENCY_LIGHT = { key: 'lamp/emergency', position: [0, 2.7, 4.6] as Vec3, color: [1.0, 0.1, 0.08] as Vec3 };
 export const EMERGENCY_LIGHT_INTENSITY = 0.6;
-/** Office lights that go dark when the power fails, and the store light that is dying. */
-export const OFFICE_LAMP_KEYS = ['lamp/desk', 'lamp/monitor'] as const;
+/** The store light that is dying, and the screen of the CCTV monitor (both staged by stage.pack.ts). */
 export const DYING_LAMP_KEY = 'lamp/store-0-9';
 export const MONITOR_SCREEN_KEY = 'office/monitor-screen';
+/** A tube looks lit from this lamp intensity up; dimmer lamps show a dark tube. */
+export const TUBE_LIT_INTENSITY = 1;
+/** At 6 AM every store lamp comes on, the dead and the dying ones too, and the back rooms brighten. */
+export const MORNING_INTENSITY: Readonly<Record<string, number>> = {
+  'lamp/store--3-9': 3.4, 'lamp/store-0-9': 3.4, 'lamp/store-3-9': 3.4,
+  'lamp/store--3-4': 3.4, 'lamp/store-0-4': 3.4, 'lamp/store-3-4': 3.4,
+  'lamp/corridor': 1.5, 'lamp/warehouse': 1.7, 'lamp/office': 2.4,
+};
+/** The glow of a robot's face screen in the dark: in the doorway during a power cut, and in your face. */
+export const ROBOT_GLOW = { key: 'lamp/robot-glow', color: [0.45, 0.95, 1.0] as Vec3, intensity: 0.55, range: 1.5 } as const;
