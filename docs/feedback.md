@@ -35,3 +35,13 @@
 - Workaround: after the build, copy `@forgeax/engine-render-kernel/dist/forgeax_render_kernel_wasm_bg.wasm` into `release/assets/` (the glue resolves it relative to its chunk there).
 - Suggested fix: write the literal inside the `new URL(...)` call, or have the build emit the file and pass its URL to the init function.
 - Status: workaround
+
+### 2026-12-02 — GitHub Pages gzips bundle ranges, so each range request fails once before a retry
+
+- Scope: runtime + hosting (Engine 0.8.0-dev.1.ace3ac0f3602, Chromium 1254, https://oks706.github.io/unmanned-store/ built from gh-pages `49eddbe`)
+- Reproduction: open the published game and watch the network log while it loads, or `curl -H "Accept-Encoding: gzip" -H "Range: bytes=100-50000" <site>/assets/bundles/<hash>.bin -D -`.
+- Expected: range reads of `assets/bundles/*.bin` decode on the first request.
+- Actual: GitHub Pages serves `.bin` (`application/octet-stream`) with `Content-Encoding: gzip` and answers a Range request with `206` plus a byte range of the gzip stream, so Chromium reports `net::ERR_CONTENT_DECODING_FAILED` for that request (24 of 94 bundle requests in one load, all ranges of 3 bundles). Each failed range is requested again and arrives uncompressed (`206`, no `Content-Encoding`), so the game loads and runs, with no console error, at the cost of the extra round trips.
+- Evidence: the local release playthrough with `--headers none` passes; on the live site a Playwright log shows every failed range followed by a successful uncompressed `206` for the same range. Two of the three affected bundles have the same content hash as in 0.1.0, so the 0.1.0 deployment most likely had the same retries.
+- Suggested fix: avoid Range reads on hosts that compress `application/octet-stream` (fetch the whole bundle once, or detect `Content-Encoding` on a `206` and switch), or give bundles a type such hosts leave uncompressed.
+- Status: open (works in Chromium through the retry; other browsers not checked)
