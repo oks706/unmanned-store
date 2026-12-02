@@ -1,0 +1,1 @@
+export{m as createBrowserFrame,h as createBrowserFrontendPlatform,g as createFrontendPlatformPlugin,_ as writeBrowserClipboard}from"./engine-45738fba21aaf064-Da_vX4G9.js";

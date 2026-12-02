@@ -1,0 +1,1 @@
+import{t as e}from"./engine-06d634bc30067b9d-CH9TLRz5.js";var t=`ktx2.transcode`,n={[t]:{load:async()=>(await e(async()=>{let{textureTranscodeTask:e}=await import(`./dist-CtL1z6Ew.js`);return{textureTranscodeTask:e}},[],import.meta.url)).textureTranscodeTask}};export{n,t};

@@ -1,1 +1,0 @@
-import{t as e}from"./engine-f8de17ac3a06e48c-CH9TLRz5.js";var t=`ktx2.transcode`,n={[t]:{load:async()=>(await e(async()=>{let{textureTranscodeTask:e}=await import(`./dist-CWLiFTy-.js`);return{textureTranscodeTask:e}},[],import.meta.url)).textureTranscodeTask}};export{n,t};
