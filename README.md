@@ -2,11 +2,42 @@
 
 한국어 | [English](README.en.md)
 
+[![정전으로 불이 꺼진 밤, 관리실 문간에 얼굴 화면만 빛나는 안내 로봇이 서 있다](docs/screenshots/power-cut.jpg)](https://oks706.github.io/unmanned-store/)
+
 24시간 무인 편의점 뒤편 관리실에서 야간 관리자로 일하는 짧은 공포 게임입니다. 밤이 되면 매장 안내
 로봇들이 이상하게 움직이기 시작합니다. CCTV로 지켜보고, 셔터와 문 앞 조명으로 버티며 아침 6시까지
 살아남으세요. 1일차(실제 약 7분)만 있는 데모입니다.
 
 **지금 플레이하기: <https://oks706.github.io/unmanned-store/>** (PC의 Chrome, Edge 권장)
+
+## 스크린샷
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/phone-call.jpg" width="100%" alt="관리실 책상 앞, 사장님과의 통화 자막이 뜬 화면"></td>
+    <td width="50%"><img src="docs/screenshots/cctv-counter.jpg" width="100%" alt="CCTV 2번 카메라로 본 계산대와 진열대"></td>
+  </tr>
+  <tr>
+    <td align="center">자정, 사장님의 전화로 근무가 시작됩니다</td>
+    <td align="center">CCTV 6대로 매장을 지켜봅니다</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/cctv-cooler.jpg" width="100%" alt="CCTV 3번 카메라로 본 음료 냉장고와 과자 진열대"></td>
+    <td width="50%"><img src="docs/screenshots/door-light.jpg" width="100%" alt="오른쪽 문 앞 조명에 비친 도우미 로봇"></td>
+  </tr>
+  <tr>
+    <td align="center">아무도 없는 한밤의 매장</td>
+    <td align="center">문 앞에 온 무언가는 조명을 켜야 보입니다</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/power-out.jpg" width="100%" alt="전력이 바닥나 '전력 차단'이 뜬 어두운 관리실"></td>
+    <td width="50%"><img src="docs/screenshots/shift-report.jpg" width="100%" alt="오전 6시 근무 종료와 근무 보고 화면"></td>
+  </tr>
+  <tr>
+    <td align="center">전력이 바닥나면 불이 꺼집니다</td>
+    <td align="center">오전 6시까지 버티면 근무 보고가 나옵니다</td>
+  </tr>
+</table>
 
 ## 조작
 
@@ -74,6 +105,6 @@ pnpm exec forgeax project build --out-dir release --base ./      # 정적 웹 �
 | `assets/models/`, `assets/audio/` | 생성한 로봇 3D 모델, 음성, 효과음 |
 | `assets/textures/` | 간판과 포스터 텍스처 (`tools/assetgen/sign_atlas.py`로 생성) |
 | `tools/assetgen/` | 로컬 생성 모델(WanGP)로 에셋을 만든 프롬프트와 스크립트, 간판 텍스처 생성기 |
-| `docs/` | 설계, 엔진 사용 계획, 사용한 모델과 라이선스 |
+| `docs/` | 설계, 엔진 사용 계획, 사용한 모델과 라이선스, README 스크린샷(`docs/screenshots/`) |
 
 에셋 출처와 라이선스는 [CREDITS.md](CREDITS.md)에 있습니다.
