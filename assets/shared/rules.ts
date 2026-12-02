@@ -35,6 +35,20 @@ export function clockLabel(clockSeconds: number): string {
   return `AM ${hour === 0 ? 12 : hour}:${String(minutes - (minutes % 10)).padStart(2, '0')}`;
 }
 
+/** A Korean word with its subject particle: 이 after a final consonant (안내봇이), 가 after a vowel (로보가). */
+export function withSubjectParticle(word: string): string {
+  const syllable = word.charCodeAt(word.length - 1) - 0xac00;
+  // Only Hangul syllables tell whether the word ends in a consonant.
+  if (!(syllable >= 0 && syllable < 11172)) return `${word}이(가)`;
+  return `${word}${syllable % 28 === 0 ? '가' : '이'}`;
+}
+
+/** The game-over line: when and who came into the office ("무언가가" when nobody is named). */
+export function intruderLine(clockSeconds: number, robotName?: string): string {
+  const who = robotName === undefined ? '무언가가' : withSubjectParticle(robotName);
+  return `${clockLabel(clockSeconds)}, ${who} 관리실에 들어왔습니다.`;
+}
+
 /** CCTV timestamp for a night clock: game time on the first night's date. */
 export function cctvStamp(clockSeconds: number): string {
   const gameSeconds = Math.floor((Math.max(0, clockSeconds) / SECONDS_PER_HOUR) * 3600);

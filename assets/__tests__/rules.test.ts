@@ -3,7 +3,9 @@ import { BLOCKS } from '../shared/layout.ts';
 import { PROP_FOOTPRINTS } from '../shared/props.ts';
 import { createRobot, LEFT_DOOR, RIGHT_DOOR, ROBOTS, stepRobot, type RobotEnv, type RobotId } from '../shared/robots.ts';
 import { CALL_LINES, CALL_SECONDS, callLineAt } from '../shared/call.ts';
-import { cctvStamp, clockLabel, LURK_DELAY, POWER_OUT_GRACE, powerUsage } from '../shared/rules.ts';
+import {
+  cctvStamp, clockLabel, intruderLine, LURK_DELAY, POWER_OUT_GRACE, powerUsage, withSubjectParticle,
+} from '../shared/rules.ts';
 import { blockRect, cameraSees, segmentHitsRect } from '../shared/visibility.ts';
 import { CCTV_CAMERAS, LAMPS, MORNING_INTENSITY, TUBE_LIT_INTENSITY } from '../shared/layout.ts';
 
@@ -130,6 +132,12 @@ describe('night rules', () => {
     expect(clockLabel(105)).toBe('AM 1:30');
     expect(clockLabel(420)).toBe('AM 6:00');
     expect(cctvStamp(70)).toBe('2026-12-01 01:00:00');
+  });
+  it('names who came in on the game-over line with the right subject particle', () => {
+    expect(intruderLine(230, '안내봇')).toBe('AM 3:10, 안내봇이 관리실에 들어왔습니다.');
+    expect(intruderLine(230)).toBe('AM 3:10, 무언가가 관리실에 들어왔습니다.');
+    expect(withSubjectParticle('로보')).toBe('로보가');
+    for (const robot of ROBOTS) expect(intruderLine(0, robot.name)).not.toContain('(가)');
   });
   it('shows the power-cut robot in its doorway well before it comes in', () => {
     expect(POWER_OUT_GRACE[0] - LURK_DELAY).toBeGreaterThanOrEqual(3);

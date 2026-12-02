@@ -13,7 +13,7 @@ import {
 } from '../shared/protocol.ts';
 import { ROBOTS, type DoorSide } from '../shared/robots.ts';
 import { CALL_LINES, callLineAt } from '../shared/call.ts';
-import { cctvStamp, clockLabel } from '../shared/rules.ts';
+import { cctvStamp, clockLabel, intruderLine } from '../shared/rules.ts';
 import type { ShiftStats } from '../shared/protocol.ts';
 
 /** Floor plan bounds (world X and Z) drawn into the camera map. */
@@ -195,7 +195,7 @@ export async function createHud(
     } else if (state.phase === 'gameover') {
       const robot = ROBOTS.find((def) => def.id === state.attacker);
       if (title) title.textContent = '근무 실패';
-      if (detail) detail.textContent = `${clockLabel(state.clock)}, ${robot ? `${robot.name}이(가)` : '무언가가'} 관리실에 들어왔습니다.`;
+      if (detail) detail.textContent = intruderLine(state.clock, robot?.name);
       report(statRows(state.stats));
     }
   };
