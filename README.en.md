@@ -59,6 +59,7 @@ hold them off with the shutters and door lights, and survive until 6 AM. This de
 
 ## Updates
 
+- **0.2.1** (2026-12-02): Fixed the Korean wording of the game-over message.
 - **0.2.0** (2026-12-02)
   - The store is now furnished: shelves full of goods, a drinks cooler, the counter with a cigarette
     display, an ATM, an ice cream freezer, floor and ceiling tiles, stock in the warehouse, and
