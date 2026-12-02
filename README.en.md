@@ -26,6 +26,17 @@ hold them off with the shutters and door lights, and survive until 6 AM. This de
 - When something reaches a door, a "ding-dong" chime sounds. A robot says goodbye when it leaves.
 - Works best in a browser with WebGPU (recent Chrome or Edge). Play with sound on.
 
+## Updates
+
+- **0.2.0** (2026-12-02)
+  - The store is now furnished: shelves full of goods, a drinks cooler, the counter with a cigarette
+    display, an ATM, an ice cream freezer, floor and ceiling tiles, stock in the warehouse, and
+    Korean signs and posters around the store.
+  - Power cut: the lights die one by one, and something appears in a dark doorway.
+  - 6 AM ending: the lights come back on, the store announces it is open, and a shift report shows
+    the power left, robots sent back, shutters brought down and time spent on the CCTV.
+- **0.1.0** (2026-12-02): night 1 released.
+
 ## Open source
 
 This game is built with the open-source web game engine
