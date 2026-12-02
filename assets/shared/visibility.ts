@@ -11,7 +11,7 @@ export interface Rect {
   readonly z1: number;
 }
 
-export function blockRect(block: Block, pad = 0): Rect {
+export function blockRect(block: Pick<Block, 'center' | 'size'>, pad = 0): Rect {
   const [cx, , cz] = block.center;
   const [sx, , sz] = block.size;
   return { x0: cx - sx / 2 - pad, x1: cx + sx / 2 + pad, z0: cz - sz / 2 - pad, z1: cz + sz / 2 + pad };

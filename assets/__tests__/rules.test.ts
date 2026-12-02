@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BLOCKS } from '../shared/layout.ts';
+import { PROP_FOOTPRINTS } from '../shared/props.ts';
 import { createRobot, LEFT_DOOR, RIGHT_DOOR, ROBOTS, stepRobot, type RobotEnv, type RobotId } from '../shared/robots.ts';
 import { CALL_LINES, CALL_SECONDS, callLineAt } from '../shared/call.ts';
 import { cctvStamp, clockLabel, powerUsage } from '../shared/rules.ts';
@@ -34,7 +35,7 @@ describe('CCTV visibility', () => {
 
 describe('robot routes', () => {
   // Anything at robot body height blocks a route, padded by the robot's radius.
-  const obstacles = BLOCKS
+  const obstacles = [...BLOCKS, ...PROP_FOOTPRINTS]
     .filter((block) => block.center[1] - block.size[1] / 2 < 1.0 && block.center[1] + block.size[1] / 2 > 0.2)
     .map((block) => ({ key: block.key, rect: blockRect(block, 0.25) }));
 

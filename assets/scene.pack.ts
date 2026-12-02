@@ -36,6 +36,7 @@ import {
   type MaterialKey,
   type Vec3,
 } from './shared/layout.ts';
+import { PROP_GROUPS } from './shared/props.ts';
 import { ROBOTS, type RobotId } from './shared/robots.ts';
 
 function spawn(id: RobotId): Vec3 {
@@ -116,6 +117,8 @@ function storeScene(): SceneAsset {
     // The monitor screen can be hidden when the power fails.
     ...BLOCKS.map((block) => cube(block.key, block.material, block.center, block.size,
       block.key === MONITOR_SCREEN_KEY ? { Visibility: { state: VisibilityStateValue.inherited } } : {})),
+    // Shelves, goods, the cooler and clutter: one merged mesh per material, authored in world space.
+    ...PROP_GROUPS.map((group) => mesh(`props/${group}`, `props-${group}`, [0, 0, 0])),
     ...Object.values(SHUTTERS).map((shutter) =>
       cube(shutter.key, 'shutter-metal', [shutter.x, SHUTTER_OPEN_Y, SHUTTER_Z], SHUTTER_SIZE)),
     ...Object.values(DOOR_LIGHTS).map((light) => pointLight(light.key, light.position, DOOR_LIGHT_COLOR, 0, 3.5)),

@@ -12,11 +12,11 @@
 
 export type Vec3 = readonly [number, number, number];
 
+/** Materials of the plain blocks; shelves, goods and clutter are merged props (props.ts). */
 export type MaterialKey =
   | 'floor-tile' | 'floor-concrete' | 'floor-office' | 'wall' | 'wall-office' | 'ceiling'
-  | 'shelf-metal' | 'product-red' | 'product-yellow' | 'product-blue' | 'product-green'
-  | 'fridge-body' | 'fridge-glass' | 'counter' | 'glass' | 'metal-dark' | 'desk' | 'screen'
-  | 'light-tube' | 'light-tube-off' | 'exit-sign' | 'cardboard' | 'shutter-metal';
+  | 'counter' | 'glass' | 'metal-dark' | 'desk' | 'screen'
+  | 'light-tube' | 'light-tube-off' | 'exit-sign' | 'shutter-metal';
 
 export interface Block {
   readonly key: string;
@@ -42,22 +42,6 @@ const wallAlongZ = (key: string, material: MaterialKey, x: number, z0: number, z
 /** A full-height wall running along X at `z`. */
 const wallAlongX = (key: string, material: MaterialKey, z: number, x0: number, x1: number) =>
   box(key, material, [x0, x1], [0, WALL_HEIGHT], [z - WALL / 2, z + WALL / 2]);
-
-const PRODUCT_COLORS: readonly MaterialKey[] = ['product-red', 'product-yellow', 'product-blue', 'product-green'];
-
-function shelfRow(index: number, x: number): Block[] {
-  const blocks: Block[] = [box(`shelf/${index}`, 'shelf-metal', [x - 0.45, x + 0.45], [0, 1.6], [-8.5, -1.5])];
-  [0.35, 0.85, 1.35].forEach((height, level) => {
-    for (const side of [-1, 1]) {
-      const face = x + side * 0.47;
-      blocks.push(box(
-        `shelf/${index}/goods-${level}-${side > 0 ? 'e' : 'w'}`,
-        PRODUCT_COLORS[(index + level + (side > 0 ? 1 : 0)) % PRODUCT_COLORS.length]!,
-        [face - 0.05, face + 0.05], [height - 0.15, height + 0.15], [-8.3, -1.7]));
-    }
-  });
-  return blocks;
-}
 
 export const BLOCKS: readonly Block[] = [
   // Floors, ceiling and the pavement outside the glass entrance.
@@ -96,28 +80,13 @@ export const BLOCKS: readonly Block[] = [
   wallAlongZ('wall/warehouse-east', 'wall', 8, 0, 6),
   wallAlongX('wall/warehouse-back', 'wall', 6, 2, 8),
 
-  // Store fittings.
-  ...shelfRow(0, -2.6),
-  ...shelfRow(1, 0),
-  ...shelfRow(2, 2.6),
-  box('fridge/body', 'fridge-body', [5.2, 5.9], [0, 2.2], [-10.5, -2.5]),
-  box('fridge/glass', 'fridge-glass', [5.15, 5.2], [0.15, 2.05], [-10.3, -2.7]),
-  ...[-9.0, -7.7, -6.4, -5.1, -3.8].map((z, index) =>
-    box(`fridge/mullion-${index}`, 'metal-dark', [5.12, 5.16], [0.15, 2.05], [z - 0.03, z + 0.03])),
+  // Store fittings; shelves, the drinks cooler and the rest are props (props.ts).
   box('counter', 'counter', [-5.6, -3.2], [0, 1.0], [-10.4, -9.6]),
   box('counter/register', 'metal-dark', [-4.6, -4.2], [1.0, 1.25], [-10.1, -9.8]),
   box('counter/register-screen', 'screen', [-4.58, -4.22], [1.05, 1.22], [-9.8, -9.78]),
   box('entrance-mat', 'metal-dark', [-1.2, 1.2], [0, 0.01], [-11.8, -10.8]),
   box('exit-sign', 'exit-sign', [-4.9, -4.1], [2.45, 2.7], [-0.13, -0.1]),
 
-  // Warehouse and corridor clutter.
-  box('warehouse/rack', 'shelf-metal', [7.3, 7.9], [0, 2.2], [2, 5]),
-  box('warehouse/box-1', 'cardboard', [3.7, 4.3], [0, 0.6], [4.5, 5.1]),
-  box('warehouse/box-2', 'cardboard', [3.75, 4.25], [0.6, 1.1], [4.55, 5.05]),
-  box('warehouse/box-3', 'cardboard', [4.4, 5.0], [0, 0.6], [4.6, 5.2]),
-  box('warehouse/box-4', 'cardboard', [6.8, 7.6], [0, 0.8], [0.6, 1.4]),
-  box('warehouse/box-5', 'cardboard', [6.9, 7.5], [0.8, 1.4], [0.7, 1.3]),
-  box('corridor/crates', 'cardboard', [-5.8, -5.0], [0, 0.9], [4.8, 5.6]),
 
   // Office desk with the CCTV monitor facing the chair.
   box('office/desk', 'desk', [-1.3, 1.3], [0, 0.75], [2.35, 3.05]),

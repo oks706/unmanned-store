@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { assetGuid, BUILD_PLUGIN_KEY, guidText, PACKAGE_IDS, UI_PLUGIN_KEY, WORLD_PLUGIN_KEY } from '../shared/ids.ts';
 import { BLOCKS, CCTV_CAMERAS, LAMPS } from '../shared/layout.ts';
+import { buildProps, PROP_FOOTPRINTS, PROP_GROUPS } from '../shared/props.ts';
 import { ROBOTS } from '../shared/robots.ts';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -22,8 +23,35 @@ describe('project manifest', () => {
 
 describe('store layout', () => {
   it('uses unique scene keys', () => {
-    const keys = [...BLOCKS.map((block) => block.key), ...LAMPS.map((lamp) => lamp.key), ...CCTV_CAMERAS.map((camera) => camera.key)];
+    const keys = [
+      ...BLOCKS.map((block) => block.key), ...LAMPS.map((lamp) => lamp.key), ...CCTV_CAMERAS.map((camera) => camera.key),
+      ...PROP_GROUPS.map((group) => `props/${group}`),
+    ];
     expect(new Set(keys).size).toBe(keys.length);
+  });
+
+  it('keeps furniture inside the building', () => {
+    for (const piece of PROP_FOOTPRINTS) {
+      const [x, , z] = piece.center;
+      const [sx, , sz] = piece.size;
+      expect(insideBuilding(x - sx / 2, z - sz / 2) && insideBuilding(x + sx / 2, z + sz / 2), piece.key).toBe(true);
+    }
+  });
+
+  it('builds the same props every time, within a modest vertex budget', () => {
+    const first = buildProps();
+    const second = buildProps();
+    let vertices = 0;
+    for (const group of PROP_GROUPS) {
+      const mesh = first[group];
+      const count = mesh.position.length / 3;
+      vertices += count;
+      expect(mesh.color.length, group).toBe(count * 4);
+      expect(mesh.indices.reduce((top, index) => Math.max(top, index), 0), group).toBeLessThan(count);
+      expect(second[group].position, group).toEqual(mesh.position);
+      expect(second[group].color, group).toEqual(mesh.color);
+    }
+    expect(vertices).toBeLessThan(120_000);
   });
 
   it('gives every block a positive size', () => {
