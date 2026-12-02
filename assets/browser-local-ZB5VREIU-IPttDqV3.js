@@ -1,1 +1,0 @@
-export{t as createLocalBrowserApp}from"./engine-610cd5ad2432f9f2-B-NCvuzL.js";
