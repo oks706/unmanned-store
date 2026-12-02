@@ -26,6 +26,9 @@ export function guidText(value: AssetGuidValue): string {
 export const materialGuid = (key: string) => assetGuid(PACKAGE_IDS.materials, `material/${key}`);
 export const meshGuid = (key: string) => assetGuid(PACKAGE_IDS.geometry, `mesh/${key}`);
 
+/** assets/textures/signs.png (GUID from its .meta.json sidecar), drawn by tools/assetgen/sign_atlas.py. */
+export const SIGN_TEXTURE_GUID = '01a234d3-1057-7fc5-918e-a59bf5ebc4dc';
+
 export const SCENE_SOURCE_KEY = 'scene/store';
 export const WORLD_PLUGIN_KEY = 'plugin/world';
 export const DESK_PLUGIN_KEY = 'plugin/desk';

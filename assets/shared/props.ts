@@ -21,9 +21,13 @@ import {
   type Rgb,
   type ShapeName,
 } from './prop-kit.ts';
+import { SIGN_ATLAS, signAspect, type SignName } from './sign-atlas.ts';
 
-/** One merged mesh per material (surfaces.ts PROP_SURFACES). `lit` is unlit: cooler and display light. */
-export const PROP_GROUPS = ['goods', 'matte', 'metal', 'lit', 'floor'] as const;
+/**
+ * One merged mesh per material (surfaces.ts PROP_SURFACES). `lit` is unlit (cooler and display
+ * light); `print` and `lightbox` carry the sign atlas, lit by the room or by themselves.
+ */
+export const PROP_GROUPS = ['goods', 'matte', 'metal', 'lit', 'floor', 'print', 'lightbox'] as const;
 export type PropGroup = (typeof PROP_GROUPS)[number];
 
 interface Bounds {
@@ -121,12 +125,12 @@ const CARDBOARD = hex(0xb08455);
 const CARDBOARD_DARK = hex(0x8c6239);
 const TAPE = hex(0xc9a46a);
 
-interface Kit {
-  readonly goods: PropBatch;
-  readonly matte: PropBatch;
-  readonly metal: PropBatch;
-  readonly lit: PropBatch;
-  readonly floor: PropBatch;
+type Kit = Readonly<Record<PropGroup, PropBatch>>;
+const WHITE: Rgb = [1, 1, 1];
+
+/** A sign `height` tall and as wide as its artwork, centred on `center` and facing `normal`. */
+function sign(batch: PropBatch, name: SignName, center: Vec3, normal: Vec3, height: number, tint: Rgb = WHITE): void {
+  batch.panel(center, normal, height * signAspect(name), height, tint, SIGN_ATLAS[name]);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -409,7 +413,7 @@ function cooler(kit: Kit, random: Rng): void {
   kit.metal.span([COOLER_FACE, 5.9], [0.15, 1.98], [z1 - 0.1, z1], frame);
   // Lit inside: a pale back wall, white shelves, and LED strips down every door frame.
   kit.lit.panel([5.869, 1.065, mid(COOLER.z)], [-1, 0, 0], z1 - z0 - 0.2, 1.83, hex(0x8fa3b5));
-  kit.lit.panel([COOLER_FACE - 0.001, 2.09, mid(COOLER.z)], [-1, 0, 0], z1 - z0 - 0.12, 0.15, [0.82, 0.9, 0.98]);
+  kit.lit.panel([COOLER_FACE - 0.001, 2.09, mid(COOLER.z)], [-1, 0, 0], z1 - z0 - 0.12, 0.15, hex(0x3b4650));
   for (const y of COOLER_LEVELS) {
     kit.lit.span([5.2, 5.86], [y - 0.02, y], [z0 + 0.1, z1 - 0.1], (normal) => (normal[1] > 0.5 ? hex(0xc8d2dc) : hex(0x6c7884)));
     kit.lit.panel([5.199, y - 0.014, mid(COOLER.z)], [-1, 0, 0], z1 - z0 - 0.2, 0.028, hex(0xf4f4f0));
@@ -422,6 +426,8 @@ function cooler(kit: Kit, random: Rng): void {
     // Door rails and a handle near the door's free edge.
     kit.metal.span([5.12, 5.18], [0.15, 0.21], [z, next], frame);
     kit.metal.span([5.12, 5.18], [1.92, 1.98], [z, next], frame);
+    sign(kit.lightbox, index % 2 === 0 ? 'cooler-a' : 'cooler-b', [COOLER_FACE - 0.002, 2.09, (z + next) / 2], [-1, 0, 0], 0.14,
+      [0.9, 0.9, 0.9]);
     const handleZ = index % 2 === 0 ? next - 0.1 : z + 0.1;
     kit.metal.span([5.095, 5.115], [0.78, 1.42], [handleZ - 0.012, handleZ + 0.012], handle);
     const door: ShelfSide = { back: 5.84, front: 5.25, z: [z + 0.04, next - 0.04], levels: COOLER_LEVELS, ceiling: 1.95 };
@@ -497,7 +503,7 @@ function atm(kit: Kit): void {
   kit.matte.span([x0 + 0.04, x1], [0, 1.6], [z0, z1], hex(0x2c3e50), [DOWN]);
   kit.matte.span([x0, x0 + 0.04], [0.8, 1.55], [z0 + 0.06, z1 - 0.06], hex(0x95a5b5));
   kit.matte.span([x0, x1], [1.6, 1.8], [z0, z1], hex(0x1f2d3a));
-  kit.lit.panel([x0 - 0.001, 1.7, zc], [-1, 0, 0], z1 - z0 - 0.06, 0.15, [0.35, 0.7, 1.6]);
+  sign(kit.lightbox, 'atm', [x0 - 0.0015, 1.7, zc], [-1, 0, 0], 0.14, [1.15, 1.15, 1.15]);
   kit.lit.panel([x0 - 0.001, 1.33, zc], [-1, 0, 0], 0.34, 0.24, hex(0x4aa3b8));
   kit.matte.span([x0 - 0.07, x0], [1.0, 1.04], [zc - 0.17, zc + 0.17], hex(0x5c6b7a));
   kit.matte.panel([x0 - 0.035, 1.0405, zc - 0.05], UP, 0.05, 0.12, DARK);
@@ -672,14 +678,9 @@ function mopBucket(kit: Kit): void {
 /** A yellow wet-floor A-frame. */
 function wetFloorSign(kit: Kit): void {
   const { x: [x0, x1], y: [, top], z: [z0, z1] } = WET_FLOOR_SIGN;
-  const yellow = hex(0xf6c90e);
   const zc = mid(WET_FLOOR_SIGN.z);
-  kit.matte.quad([x1, 0, z0], [x0 - x1, 0, 0], [0, top, zc - z0], yellow);
-  kit.matte.quad([x0, 0, z1], [x1 - x0, 0, 0], [0, top, zc - z1], yellow);
-  // A black band across each face.
-  const inset = 0.002;
-  kit.matte.quad([x1 - 0.06, 0.3, z0 + (zc - z0) * (0.3 / top) - inset], [x0 - x1 + 0.12, 0, 0], [0, 0.1, (zc - z0) * (0.1 / top)], DARK);
-  kit.matte.quad([x0 + 0.06, 0.3, z1 + (zc - z1) * (0.3 / top) + inset], [x1 - x0 - 0.12, 0, 0], [0, 0.1, (zc - z1) * (0.1 / top)], DARK);
+  kit.print.quad([x1, 0, z0], [x0 - x1, 0, 0], [0, top, zc - z0], WHITE, SIGN_ATLAS['wet-floor']);
+  kit.print.quad([x0, 0, z1], [x1 - x0, 0, 0], [0, top, zc - z1], WHITE, SIGN_ATLAS['wet-floor']);
 }
 
 /** The security desk: keyboard, phone, a mug, papers and the desk lamp. */
@@ -700,17 +701,52 @@ function officeDesk(kit: Kit): void {
   kit.metal.span([0.48, 0.66], [1.1, 1.15], [2.42, 2.6], lamp);
   // A cork board with notes on the wall behind the monitor.
   kit.matte.span([-1.55, -0.55], [1.35, 2.0], [0.1, 0.12], hex(0x9c6b3e));
-  const notes = [0xf2f0ea, 0xf5d76e, 0xf2f0ea, 0xf7a1c4, 0xf2f0ea];
-  notes.forEach((note, index) => {
+  [0xf2f0ea, 0xf5d76e, 0xf7a1c4].forEach((note, index) => {
     kit.matte.panel([-1.42 + index * 0.2, 1.62 + (index % 2) * 0.17, 0.1215], [0, 0, 1], 0.15, 0.2, hex(note));
   });
-  kit.matte.panel([1.0, 1.62, 0.1015], [0, 0, 1], 0.42, 0.56, hex(0xf2f0ea));
-  kit.matte.panel([1.0, 1.85, 0.102], [0, 0, 1], 0.42, 0.1, hex(0xd62828));
+  sign(kit.print, 'rules', [-0.75, 1.67, 0.1215], [0, 0, 1], 0.28);
+  sign(kit.print, 'calendar', [1.0, 1.62, 0.1015], [0, 0, 1], 0.5);
+}
+
+/** Printed signs and posters (sign-atlas.ts) and the lit ones over the counter and the exit. */
+function signage(kit: Kit): void {
+  const inStore: Vec3 = [0, 0, 1];
+  const towardEntrance: Vec3 = [0, 0, -1];
+  // Over the way out, on the entrance lintel; stickers on the glass doors.
+  sign(kit.print, 'store-banner', [0, 2.76, -11.898], inStore, 0.32);
+  for (const x of [-0.75, 0.75]) sign(kit.print, 'door', [x, 1.5, -11.968], inStore, 0.085);
+  // Front wall: posters either side of the door and the CCTV notice.
+  sign(kit.print, 'poster-sale', [-2.4, 1.55, -11.898], inStore, 0.6);
+  sign(kit.print, 'cctv', [1.9, 1.62, -11.898], inStore, 0.2);
+  sign(kit.print, 'poster-robot', [3.6, 1.55, -11.898], inStore, 0.6);
+  sign(kit.print, 'poster-2p1', [4.2, 1.55, -11.898], inStore, 0.6);
+  // Back wall: staff only over the warehouse opening, the exit light over the corridor opening.
+  sign(kit.print, 'staff-only', [4.5, 2.66, -0.1015], towardEntrance, 0.28);
+  sign(kit.print, 'cctv', [-3.1, 1.6, -0.1015], towardEntrance, 0.2);
+  sign(kit.lightbox, 'exit', [-4.5, 2.575, -0.1315], towardEntrance, 0.23, [1.6, 1.6, 1.6]);
+  // A lit sign hanging over the counter.
+  kit.matte.span([-4.92, -3.88], [2.3, 2.6], [-10.015, -9.985], SHELF_PAINT);
+  for (const x of [-4.85, -3.95]) kit.metal.span([x - 0.005, x + 0.005], [2.6, WALL_HEIGHT], [-10.005, -9.995], SHELF_SHADOW);
+  sign(kit.lightbox, 'self-checkout', [-4.4, 2.45, -9.9835], inStore, 0.26);
+  sign(kit.lightbox, 'self-checkout', [-4.4, 2.45, -10.0165], towardEntrance, 0.26);
+  // Aisle headers on top of both ends of every gondola, and posters on the end panels.
+  const [z0, z1] = GONDOLA_Z;
+  const front: readonly SignName[] = ['poster-1p1', 'poster-sale', 'poster-2p1'];
+  const back: readonly SignName[] = ['poster-new', 'poster-robot', 'poster-1p1'];
+  GONDOLA_X.forEach((x, index) => {
+    const header = `header-${index}` as SignName;
+    kit.matte.span([x - GONDOLA_HALF, x + GONDOLA_HALF], [GONDOLA_TOP, GONDOLA_TOP + 0.26], [z0 - 0.025, z0], SHELF_PAINT);
+    kit.matte.span([x - GONDOLA_HALF, x + GONDOLA_HALF], [GONDOLA_TOP, GONDOLA_TOP + 0.26], [z1, z1 + 0.025], SHELF_PAINT);
+    sign(kit.print, header, [x, GONDOLA_TOP + 0.13, z0 - 0.0265], towardEntrance, 0.235);
+    sign(kit.print, header, [x, GONDOLA_TOP + 0.13, z1 + 0.0265], inStore, 0.235);
+    sign(kit.print, front[index]!, [x, 0.55, z0 - 0.0262], towardEntrance, 0.6);
+    sign(kit.print, back[index]!, [x, 0.55, z1 + 0.0262], inStore, 0.6);
+  });
 }
 
 /** Build every prop group. Pure: the same seed always gives the same meshes. */
 export function buildProps(seed = 'unmanned-store/props'): Record<PropGroup, PropGeometry> {
-  const kit: Kit = { goods: new PropBatch(), matte: new PropBatch(), metal: new PropBatch(), lit: new PropBatch(), floor: new PropBatch() };
+  const kit = Object.fromEntries(PROP_GROUPS.map((group) => [group, new PropBatch()])) as Kit;
   const random = rng.create(seed);
   floorTiles(kit.floor, random.fork('floor'));
   ceilingTiles(kit.matte, random.fork('ceiling'));
@@ -729,5 +765,6 @@ export function buildProps(seed = 'unmanned-store/props'): Record<PropGroup, Pro
   mopBucket(kit);
   wetFloorSign(kit);
   officeDesk(kit);
+  signage(kit);
   return Object.fromEntries(PROP_GROUPS.map((group) => [group, kit[group].finish()])) as Record<PropGroup, PropGeometry>;
 }

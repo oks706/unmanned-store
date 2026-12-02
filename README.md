@@ -32,7 +32,9 @@
 UI, 웹 빌드를 모두 이 엔진으로 구현했습니다. 사용한 버전은 `@forgeax/engine` 0.8.0-dev.1입니다.
 
 로봇 3D 모델, 음성, 효과음은 로컬 PC에서 오픈 모델(WanGP로 실행한 Z-Image, TRELLIS.2, Qwen3-TTS,
-Stable Audio 3)로 생성했습니다. 모델별 라이선스는 [CREDITS.md](CREDITS.md)에 있습니다.
+Stable Audio 3)로 생성했습니다. 진열대와 상품 같은 매장 소품은 코드로 만들었고, 간판과 포스터의
+글자는 Noto Sans KR(SIL Open Font License)로 그렸습니다. 출처와 라이선스는 [CREDITS.md](CREDITS.md)에
+있습니다.
 
 ## 라이선스
 
@@ -50,16 +52,18 @@ pnpm install
 pnpm exec forgeax dev start          # 개발 서버와 게임 창
 pnpm test                            # 규칙, 경로, CCTV 시야, 통화 자막 단위 테스트
 pnpm exec forgeax project play scripts/playthrough.mjs --json   # 브라우저 플레이 테스트
+pnpm exec forgeax project play scripts/cctv-tour.mjs --json     # 관리실과 CCTV 6대 화면 스크린샷
 pnpm exec forgeax project build --out-dir release --base ./      # 정적 웹 빌드
 ```
 
 | 경로 | 내용 |
 |:--|:--|
-| `assets/shared/` | 매장 평면도, 로봇 경로와 상태 변화, CCTV 시야, 밤 규칙, 사장님 통화 대본과 자막 |
+| `assets/shared/` | 매장 평면도, 소품(진열대, 상품, 음료 냉장고 등을 코드로 생성), 로봇 경로와 상태 변화, CCTV 시야, 밤 규칙, 사장님 통화 대본과 자막 |
 | `assets/*.pack.ts` | 재질, 도형, 씬, 관리실(시점·CCTV), 밤 규칙, 소리, 빌드 설정(로딩 화면) |
 | `assets/ui/` | HUD, 전화, CCTV 화면, 로딩 화면 |
 | `assets/models/`, `assets/audio/` | 생성한 로봇 3D 모델, 음성, 효과음 |
-| `tools/assetgen/` | 로컬 생성 모델(WanGP)로 에셋을 만든 프롬프트와 스크립트 |
+| `assets/textures/` | 간판과 포스터 텍스처 (`tools/assetgen/sign_atlas.py`로 생성) |
+| `tools/assetgen/` | 로컬 생성 모델(WanGP)로 에셋을 만든 프롬프트와 스크립트, 간판 텍스처 생성기 |
 | `docs/` | 설계, 엔진 사용 계획, 사용한 모델과 라이선스 |
 
 에셋 출처와 라이선스는 [CREDITS.md](CREDITS.md)에 있습니다.

@@ -34,8 +34,9 @@ This game is built with the open-source web game engine
 Engine version: `@forgeax/engine` 0.8.0-dev.1.
 
 The robot 3D models, voices and sound effects were generated on a local PC with open models
-(Z-Image, TRELLIS.2, Qwen3-TTS and Stable Audio 3, run with WanGP). The license of each model is in
-[CREDITS.md](CREDITS.md).
+(Z-Image, TRELLIS.2, Qwen3-TTS and Stable Audio 3, run with WanGP). Store props such as the shelves and
+goods are built in code, and the text on signs and posters is drawn with Noto Sans KR (SIL Open Font
+License). Sources and licenses are in [CREDITS.md](CREDITS.md).
 
 ## License
 
@@ -53,16 +54,18 @@ pnpm install
 pnpm exec forgeax dev start          # dev server and game window
 pnpm test                            # unit tests: rules, routes, CCTV visibility, call subtitles
 pnpm exec forgeax project play scripts/playthrough.mjs --json   # browser playthrough test
+pnpm exec forgeax project play scripts/cctv-tour.mjs --json     # screenshots of the office and all six CCTV feeds
 pnpm exec forgeax project build --out-dir release --base ./      # static web build
 ```
 
 | Path | Contents |
 |:--|:--|
-| `assets/shared/` | Store floor plan, robot routes and states, CCTV visibility, night rules, the owner's call script and subtitles |
+| `assets/shared/` | Store floor plan, props (shelves, goods, drinks cooler and more, built in code), robot routes and states, CCTV visibility, night rules, the owner's call script and subtitles |
 | `assets/*.pack.ts` | Materials, geometry, scene, office (view and CCTV), night rules, sound, build settings (loading screen) |
 | `assets/ui/` | HUD, phone, CCTV screen, loading screen |
 | `assets/models/`, `assets/audio/` | Generated robot 3D models, voices and sound effects |
-| `tools/assetgen/` | Prompts and scripts used to generate the assets with local models (WanGP) |
+| `assets/textures/` | Sign and poster texture (made by `tools/assetgen/sign_atlas.py`) |
+| `tools/assetgen/` | Prompts and scripts used to generate the assets with local models (WanGP), and the sign texture generator |
 | `docs/` | Design, engine plan, models used and their licenses (in Korean) |
 
 Asset sources and licenses are in [CREDITS.md](CREDITS.md).

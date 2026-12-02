@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0.0",
+  "kind": "external-asset-package",
+  "importer": "image",
+  "source": "signs.png",
+  "importSettings": {
+    "colorSpace": "srgb",
+    "mipmap": true,
+    "addressMode": "clamp-to-edge",
+    "filterMode": "linear"
+  },
+  "subAssets": [
+    {
+      "guid": "01a234d3-1057-7fc5-918e-a59bf5ebc4dc",
+      "sourceIndex": 0,
+      "kind": "texture",
+      "sourceKey": "image:texture"
+    }
+  ]
+}

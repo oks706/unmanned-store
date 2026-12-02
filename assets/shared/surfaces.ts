@@ -35,11 +35,15 @@ export const SURFACES: Readonly<Record<MaterialKey, Surface>> = {
 
 export const MATERIAL_KEYS = Object.keys(SURFACES) as MaterialKey[];
 
-/** Prop materials: white, so the vertex colours carry the colour. `unlit` props are self-lit. */
+/**
+ * Prop materials: white, so the vertex colours carry the colour. `unlit` props are self-lit;
+ * `signs` print the sign atlas (assets/textures/signs.png).
+ */
 export interface PropSurface {
   readonly roughness: number;
   readonly metallic?: number;
   readonly unlit?: boolean;
+  readonly signs?: boolean;
 }
 
 export const PROP_SURFACES: Readonly<Record<PropGroup, PropSurface>> = {
@@ -48,6 +52,8 @@ export const PROP_SURFACES: Readonly<Record<PropGroup, PropSurface>> = {
   metal: { roughness: 0.38, metallic: 0.25 },
   lit: { roughness: 1, unlit: true },
   floor: { roughness: 0.28 },
+  print: { roughness: 0.6, signs: true },
+  lightbox: { roughness: 1, unlit: true, signs: true },
 };
 
 export const propMaterialKey = (group: PropGroup) => `prop-${group}`;

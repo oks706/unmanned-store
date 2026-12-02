@@ -1,7 +1,7 @@
 import { definePack } from '@forgeax/engine/pack/source';
 import { Materials } from '@forgeax/engine/render';
 import { ok } from '@forgeax/engine/types';
-import { PACKAGE_IDS } from './shared/ids.ts';
+import { PACKAGE_IDS, SIGN_TEXTURE_GUID } from './shared/ids.ts';
 import { PROP_GROUPS } from './shared/props.ts';
 import { MATERIAL_KEYS, PROP_SURFACES, propMaterialKey, SURFACES } from './shared/surfaces.ts';
 
@@ -22,12 +22,13 @@ export default definePack({
             : {}),
         })];
       })),
-      // Props carry their colour per vertex; the material only sets the finish.
+      // Props carry their colour per vertex (times the sign atlas for signs); the material sets the finish.
       ...Object.fromEntries(PROP_GROUPS.map((group) => {
         const surface = PROP_SURFACES[group];
+        const texture = surface.signs ? { baseColorTexture: { texture: SIGN_TEXTURE_GUID } } : {};
         return [`material/${propMaterialKey(group)}`, surface.unlit
-          ? Materials.unlit([1, 1, 1, 1])
-          : Materials.standard({ baseColor: [1, 1, 1, 1], metallic: surface.metallic ?? 0, roughness: surface.roughness })];
+          ? Materials.unlit([1, 1, 1, 1], texture)
+          : Materials.standard({ baseColor: [1, 1, 1, 1], metallic: surface.metallic ?? 0, roughness: surface.roughness, ...texture })];
       })),
     }),
 });

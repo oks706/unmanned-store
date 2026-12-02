@@ -64,6 +64,12 @@ export default async function playthrough(play) {
     await play.keyboard.press('Digit2');
     await play.waitFor((state) => state.cameraIndex === 1 && state.feedSettled === true, DESK);
     await play.screenshot('cctv-counter');
+    // The stocked store: the drinks cooler and the snack aisles.
+    for (const [index, name] of [[2, 'cctv-cooler'], [3, 'cctv-snacks']]) {
+      await play.keyboard.press(`Digit${index + 1}`);
+      await play.waitFor((state) => state.cameraIndex === index && state.feedSettled === true, DESK);
+      await play.screenshot(name);
+    }
     if ((await night()).usage < 2) throw new Error('the CCTV monitor should draw power');
     // Door lights work while watching; shutters need the monitor down.
     await play.keyboard.press('KeyA');

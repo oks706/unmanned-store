@@ -10,7 +10,9 @@ Engine 0.8.0-dev.1.ace3ac0f3602. 필요한 기능마다 엔진 기능과 진입�
 | CCTV 6대 전환 | 카메라 엔티티 여러 개 + `setActiveCamera(world, entity)` (`@forgeax/engine/render`) | 모니터를 올리면 선택한 CCTV 카메라, 내리면 관리실 카메라 | 꺼진 카메라는 렌더하지 않음 |
 | CCTV 화질 (노이즈, 비네팅, 색수차) | `LensEffects` 컴포넌트 (opt-in) | CCTV 카메라 엔티티에 `grainIntensity`, `vignetteIntensity`, `chromaticAberration` | 전환 순간의 지직거림은 UI 오버레이로 처리 |
 | 어두운 분위기 | `Camera` 노출(manual) / `tonemap: TONEMAP_ACES_FILMIC` / bloom, `Fog` | 씬 팩의 카메라·안개 엔티티 | 엔진 안개는 해석적이라 색을 어둡게 잡는다 |
-| 매장·관리실 형태 (그레이박스) | `@forgeax/engine/geometry` (`createBoxGeometry` 등) | `geometry.pack.ts` 빌드 출력 | 나중에 Kenney glTF로 교체 |
+| 매장·관리실 벽, 바닥, 문 | `@forgeax/engine/geometry` (`createBoxGeometry`) | `geometry.pack.ts`: 재질마다 단위 상자 하나, 씬에서 `Transform`으로 늘림 (`layout.ts`) | |
+| 매장 소품 (진열대, 상품, 음료 냉장고, 계산대, 타일, 창고 짐) | 도형 팩토리 `createBoxGeometry`, `createCylinderGeometry`, `createRevolutionGeometry` + `createMeshBuilder`의 정점 색(`color`, Standard와 Unlit 모두 기본색에 곱함) | `shared/props.ts`가 재질별로 한 메시에 합치고(`shared/prop-kit.ts`) `geometry.pack.ts`가 출력, 씬에 소품 엔티티 7개 | `Instances`는 인스턴스별 색이 없어(엔진 경계) 색이 다른 상품 수백 개는 합친다. 배치는 `rng.create(seed).fork(label)`로 정해 빌드 캐시가 유지된다. 정점 수는 테스트가 상한을 검사 |
+| 간판, 포스터, 스티커 (한글) | 이미지 임포터(PNG) + `baseColorTexture` (Standard는 종이, Unlit은 광고판) | `tools/assetgen/sign_atlas.py`가 `assets/textures/signs.png`와 `shared/sign-atlas.ts`(UV 영역)를 만든다 | 텍스처 압축 `auto`(ETC1S)는 작은 글씨를 뭉개지만 CCTV 거리에서는 보이지 않는다 |
 | 재질 | `Materials.standard` / `Materials.unlit` (`forgeax-engine-material`) | `materials.pack.ts` | 툰·퐁 재질 없음, roughness/metallic으로 표현 |
 | 형광등, 문 앞 조명, 냉장고 불빛, 비상등 | `PointLight`, `SpotLight`, 발광 재질 | 씬 팩 엔티티, 깜빡임은 `world.set(..., PointLight, { intensity })` | 방향광은 월드에 하나만, 실내라 쓰지 않음 |
 | 시계, 전력, 셔터, 조명 상태 | ECS 리소스 (`defineResource`) + `Update` 시스템, `Time` | 게임 규칙 플러그인 | 게임 규칙 (직접 작성) |
