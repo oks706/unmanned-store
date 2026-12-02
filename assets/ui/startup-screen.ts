@@ -30,6 +30,39 @@ export const STARTUP_LABELS: NonNullable<DevKitAppOptions['loadingLabels']> = {
 };
 
 /**
+ * Firefox has no AudioParam fields on AudioListener (positionX … upZ), only setPosition() and
+ * setOrientation(). The Engine's Web Audio host writes `listener.positionX.value` without checking,
+ * which throws there and stops the game at startup (docs/feedback.md). This gives such browsers
+ * value-only fields that write through to the old methods; browsers with the real fields are left
+ * alone. It runs at the top of the loading screen script, the first project code on the page, so it
+ * is in place before any Engine module loads.
+ */
+export const AUDIO_LISTENER_SHIM = `if (typeof AudioListener === 'function' && !('positionX' in AudioListener.prototype)) {
+  const poses = new WeakMap();
+  ['positionX', 'positionY', 'positionZ', 'forwardX', 'forwardY', 'forwardZ', 'upX', 'upY', 'upZ'].forEach((name, index) => {
+    Object.defineProperty(AudioListener.prototype, name, {
+      configurable: true,
+      get() {
+        const listener = this;
+        if (!poses.has(listener)) poses.set(listener, [0, 0, 0, 0, 0, -1, 0, 1, 0]);
+        const pose = poses.get(listener);
+        return {
+          get value() { return pose[index]; },
+          set value(next) {
+            // The Engine writes the whole pose every frame; a listener that did not move needs no call.
+            if (pose[index] === next) return;
+            pose[index] = next;
+            if (index < 3) listener.setPosition(pose[0], pose[1], pose[2]);
+            else listener.setOrientation(pose[3], pose[4], pose[5], pose[6], pose[7], pose[8]);
+          },
+        };
+      },
+    });
+  });
+}
+`;
+
+/**
  * Project-owned loading and failure screens. They are inlined into the page and shown before Engine
  * modules or Pack assets load, so they use only inline markup, CSS and script (no Engine branding).
  */
@@ -53,7 +86,7 @@ export const STARTUP_UI: StartupUiOptions = {
 #forgeax-loading .store-bar i { display: block; width: 0; height: 100%; background: #9ef0b4; transition: width 200ms linear; }
 #forgeax-loading .store-tip { margin: 18px 0 0; color: rgb(217 234 220 / 45%); font-size: 12px; }
 @keyframes store-blink { 50% { opacity: 0.2; } }`,
-    script: `const status = screen.root.querySelector('.store-status');
+    script: AUDIO_LISTENER_SHIM + `const status = screen.root.querySelector('.store-status');
 const bar = screen.root.querySelector('.store-bar i');
 screen.subscribe((state) => {
   const percent = Math.max(0, Math.min(100, Math.round(state.progress.percent)));

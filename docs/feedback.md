@@ -44,4 +44,14 @@
 - Actual: GitHub Pages serves `.bin` (`application/octet-stream`) with `Content-Encoding: gzip` and answers a Range request with `206` plus a byte range of the gzip stream, so Chromium reports `net::ERR_CONTENT_DECODING_FAILED` for that request (24 of 94 bundle requests in one load, all ranges of 3 bundles). Each failed range is requested again and arrives uncompressed (`206`, no `Content-Encoding`), so the game loads and runs, with no console error, at the cost of the extra round trips.
 - Evidence: the local release playthrough with `--headers none` passes; on the live site a Playwright log shows every failed range followed by a successful uncompressed `206` for the same range. Two of the three affected bundles have the same content hash as in 0.1.0, so the 0.1.0 deployment most likely had the same retries.
 - Suggested fix: avoid Range reads on hosts that compress `application/octet-stream` (fetch the whole bundle once, or detect `Content-Encoding` on a `206` and switch), or give bundles a type such hosts leave uncompressed.
-- Status: open (works in Chromium through the retry; other browsers not checked)
+- Status: open (works in Chromium through the retry; in Firefox 155 the bundle reads came back as `200` gzip or `206` identity with no failed request)
+
+### 2026-12-02 — Web Audio host writes `AudioListener.positionX`, which Firefox lacks, so the game cannot start there
+
+- Scope: runtime (Engine 0.8.0-dev.1.ace3ac0f3602, Firefox 155 through Playwright 1.63, https://oks706.github.io/unmanned-store/ 0.2.1)
+- Reproduction: open a game whose scene has an `AudioListener` component in Firefox (headless Firefox also needs `webgl.force-enabled`, since it blocks WebGL2 and WebGPU on its own).
+- Expected: the game starts; spatial audio falls back to `setPosition()`/`setOrientation()` where the listener has no AudioParam fields.
+- Actual: startup fails with `[ForgeAX game failure] … TypeError: can't access property "value", t.positionX is undefined` and the failure screen. `@forgeax/engine-audio-webaudio` writes `listener.positionX.value` … `upZ.value` in `setListenerPose` and `syncListenerFromWorldMatrix` without a feature check; Firefox implements only `AudioListener.setPosition()` and `setOrientation()` (its `PannerNode` fields are fine).
+- Workaround: the startup screen script, which the Host inlines before any Engine module, gives `AudioListener.prototype` value-only `positionX` … `upZ` fields that write through to the old methods when the browser lacks them (`AUDIO_LISTENER_SHIM` in `assets/ui/startup-screen.ts`).
+- Suggested fix: check `'positionX' in listener` and fall back to `setPosition()`/`setOrientation()`.
+- Status: workaround
